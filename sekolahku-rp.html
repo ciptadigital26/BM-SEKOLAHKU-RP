@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ffd23f">
+<title>SEKOLAHKU RP - Bahasa Melayu Adventure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--yellow:#ffd23f;--yellow2:#ffb703;--blue:#3a86ff;--navy:#1d3557;--green:#4cc764;--pink:#ff7eb6;--mint:#7ee8c8;--coral:#ff8c69;--ink:#2b2d42;--cream:#fff8e7;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;height:100%;}
+body{font-family:'Fredoka','Baloo 2',system-ui,sans-serif;color:var(--ink);background:#bde8ff;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation;}
+h1,h2,h3{font-family:'Baloo 2','Fredoka',sans-serif;margin:0;line-height:1.05}
+button{font-family:inherit;color:inherit}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:env(safe-area-inset-bottom)}
+.screen.on{display:flex;}
+
+/* ---------- Buttons ---------- */
+.btn{font-family:'Baloo 2','Fredoka',sans-serif;font-weight:800;font-size:26px;min-height:64px;min-width:64px;padding:8px 28px;border:none;border-radius:24px;background:var(--yellow);color:var(--ink);box-shadow:0 6px 0 rgba(0,0,0,.2);cursor:pointer;transition:transform .08s,box-shadow .08s;display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
+.btn.blue{background:var(--blue);color:#fff}.btn.green{background:var(--green);color:#fff}.btn.pink{background:var(--pink);color:#fff}
+.btn.mint{background:var(--mint)}.btn.white{background:#fff}.btn.coral{background:var(--coral);color:#fff}
+.btn.sm{font-size:22px;padding:6px 16px;min-height:60px;border-radius:20px}
+.btn.big{font-size:34px;min-height:84px;padding:10px 44px;border-radius:30px}
+.btn:disabled{opacity:.45;pointer-events:none}
+.speak{width:64px;height:64px;border-radius:50%;border:none;background:var(--blue);color:#fff;font-size:30px;box-shadow:0 5px 0 #1f5fc4;cursor:pointer;flex:none}
+.speak:active{transform:translateY(4px);box-shadow:0 1px 0 #1f5fc4}
+
+/* ---------- Animations ---------- */
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes wiggle{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes popin{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
+@keyframes floaty{0%{transform:translateX(-20vw)}100%{transform:translateX(120vw)}}
+@keyframes spark{0%{transform:translate(-50%,-50%) scale(.6);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.2) rotate(260deg);opacity:0}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 6px rgba(255,210,63,.9),0 10px 0 rgba(0,0,0,.12)}50%{box-shadow:0 0 0 14px rgba(255,210,63,.35),0 10px 0 rgba(0,0,0,.12)}}
+@keyframes walk{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-8px) rotate(5deg)}}
+.bounce{animation:bounce 1.6s ease-in-out infinite}
+.wiggle{animation:wiggle 1.2s ease-in-out infinite}
+.popin{animation:popin .5s ease-out both}
+.shake{animation:shake .45s}
+.spark{position:fixed;font-size:34px;pointer-events:none;z-index:90;animation:spark 1s ease-out forwards}
+
+/* ---------- Title ---------- */
+#title{background:linear-gradient(#7fd3ff 0%,#bde8ff 55%,#8fe08f 55%,#5cc96b 100%);align-items:center;justify-content:center;text-align:center;gap:14px;padding:20px}
+.cloud{position:absolute;font-size:80px;opacity:.95;animation:floaty linear infinite;pointer-events:none}
+.sun{position:absolute;top:18px;right:24px;font-size:90px;animation:wiggle 3s ease-in-out infinite}
+.logo{font-size:clamp(54px,11vw,110px);font-weight:800;color:var(--yellow);text-shadow:0 5px 0 #e07a00,0 9px 0 var(--navy),0 14px 18px rgba(0,0,0,.25);letter-spacing:2px;-webkit-text-stroke:3px var(--navy)}
+.sublogo{font-size:clamp(24px,4.6vw,40px);font-weight:800;color:#fff;background:var(--pink);padding:6px 26px;border-radius:40px;box-shadow:0 6px 0 #d94f90;transform:rotate(-2deg)}
+.tschool{font-size:clamp(90px,18vw,150px);position:relative;z-index:1}
+.tkids{font-size:56px;letter-spacing:8px}
+.darjah{font-size:22px;font-weight:700;color:var(--navy);background:#fff;padding:6px 18px;border-radius:20px}
+
+/* ---------- Create ---------- */
+#create{background:linear-gradient(135deg,#ffe9f3,#e3f4ff 60%,#e6fff6);padding:18px;align-items:center}
+.create-wrap{display:flex;gap:24px;max-width:1000px;width:100%;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+.preview{background:#fff;border-radius:36px;padding:20px 30px;box-shadow:0 10px 0 rgba(0,0,0,.08);text-align:center;flex:0 0 auto}
+.preview .pname{font-size:32px;font-weight:800;margin-top:6px;color:var(--blue)}
+.options{flex:1 1 420px;display:flex;flex-direction:column;gap:14px}
+.ogroup{background:#fff;border-radius:26px;padding:14px 18px;box-shadow:0 6px 0 rgba(0,0,0,.06)}
+.ogroup h3{font-size:24px;margin-bottom:10px;color:var(--navy)}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{min-height:64px;padding:6px 20px;border-radius:20px;border:4px solid #e7e7ef;background:#f7f7fb;font-size:24px;font-weight:700;cursor:pointer}
+.chip.sel{border-color:var(--blue);background:#e6f0ff;transform:scale(1.04)}
+.swatch{width:64px;height:64px;border-radius:50%;border:5px solid #fff;box-shadow:0 0 0 3px #ddd;cursor:pointer}
+.swatch.sel{box-shadow:0 0 0 5px var(--blue);transform:scale(1.1)}
+.nameinput{width:100%;font-family:inherit;font-size:30px;font-weight:700;padding:10px 18px;border-radius:20px;border:4px solid #e7e7ef;min-height:64px;outline:none}
+.nameinput:focus{border-color:var(--blue)}
+
+/* ---------- Avatar ---------- */
+.av{position:relative;display:inline-block;flex:none}
+.av svg{width:100%;height:100%;display:block;overflow:visible}
+.acc{position:absolute;line-height:1;pointer-events:none}
+.acc.head{top:-10%;left:50%;transform:translateX(-50%)}
+.acc.face{top:25%;left:50%;transform:translateX(-50%)}
+.acc.hand{top:56%;right:-22%}
+
+/* ---------- HUD ---------- */
+.hud{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--yellow);box-shadow:0 6px 0 var(--yellow2);flex-wrap:wrap;position:sticky;top:0;z-index:5;padding-top:max(10px,env(safe-area-inset-top))}
+.hud-av{background:#fff;border:none;border-radius:20px;padding:4px 8px;min-height:64px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.15);display:flex;align-items:center}
+.hud-info{flex:1;min-width:140px}
+.hud-name{font-size:24px;font-weight:800;font-family:'Baloo 2'}
+.xp{height:16px;background:#fff;border-radius:10px;overflow:hidden;margin:3px 0;border:3px solid var(--navy)}
+.xpbar{height:100%;background:linear-gradient(90deg,var(--green),#9ef01a);transition:width .6s}
+.hud-lv{font-size:18px;font-weight:700;color:var(--navy)}
+.pill{background:#fff;border-radius:20px;padding:8px 16px;font-size:24px;font-weight:800;min-height:56px;display:flex;align-items:center;gap:6px;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.hint{margin:14px auto 4px;background:#fff;border-radius:24px;padding:8px 10px 8px 20px;font-size:22px;font-weight:700;display:flex;align-items:center;gap:12px;box-shadow:0 5px 0 rgba(0,0,0,.08);max-width:min(940px,94vw)}
+.hint b{color:var(--pink)}
+
+/* ---------- Map ---------- */
+#map{background:#9fe0a8 repeating-linear-gradient(45deg,transparent 0 22px,rgba(255,255,255,.12) 22px 44px)}
+.mapwrap{padding:10px 14px 30px;display:flex;justify-content:center}
+.schoolmap{position:relative;width:min(960px,100%);background:#f3cf86;border-radius:36px;padding:18px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;box-shadow:0 10px 0 #d9ad58,inset 0 0 0 6px #fbe2ad}
+@media (max-aspect-ratio:1/1){.schoolmap{grid-template-columns:repeat(2,1fr)}}
+.gate{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:16px;min-height:86px;background:linear-gradient(#fff 0 0) center/100% 10px no-repeat;position:relative}
+.gate .banner{background:var(--blue);color:#fff;font-family:'Baloo 2';font-weight:800;font-size:clamp(22px,4vw,34px);padding:6px 26px;border-radius:18px;border:5px solid #fff;box-shadow:0 6px 0 #1f5fc4;z-index:1}
+.gate .flag{font-size:44px;z-index:1}
+.bld{position:relative;border:none;cursor:pointer;background:#7fd88a radial-gradient(circle at 20% 30%,#8fe39a 0 8px,transparent 9px) 0 0/46px 46px;border-radius:28px;min-height:210px;padding:14px 8px 10px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;box-shadow:0 8px 0 rgba(0,0,0,.12)}
+.bld.next{animation:glow 1.4s ease-in-out infinite}
+.bld:active{transform:scale(.97)}
+.house{width:72%;max-width:190px;position:relative}
+.roof{height:52px;width:118%;margin-left:-9%;background:var(--r);clip-path:polygon(50% 0,100% 100%,0 100%);border-radius:6px}
+.hbody{height:92px;background:var(--c);border-radius:0 0 14px 14px;position:relative;display:flex;align-items:flex-start;justify-content:center;border:4px solid rgba(255,255,255,.7);border-top:none}
+.hicon{font-size:46px;margin-top:2px}
+.door{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:26%;height:36%;background:#8b5e34;border-radius:10px 10px 0 0}
+.win{position:absolute;top:28px;width:18%;height:22%;background:#dff4ff;border:3px solid #fff;border-radius:6px}
+.win.l{left:8%}.win.r{right:8%}
+.sign{margin-top:8px;background:#fff;border-radius:14px;padding:4px 14px;font-size:clamp(18px,2.6vw,24px);font-weight:800;font-family:'Baloo 2';box-shadow:0 4px 0 rgba(0,0,0,.12);text-align:center}
+.decor{position:absolute;font-size:30px;pointer-events:none}
+.d1{top:8px;left:10px}.d2{top:8px;right:10px}
+.lock{position:absolute;inset:0;background:rgba(60,60,80,.45);border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-size:54px;font-weight:800}
+.lock span{font-size:22px;background:var(--navy);padding:4px 14px;border-radius:14px}
+.bld.locked .house{filter:grayscale(1)}
+.arrow{position:absolute;top:-24px;left:50%;font-size:48px;transform:translateX(-50%);animation:bounce 1s infinite;z-index:2}
+.badge{position:absolute;top:44px;right:10px;background:#fff;border-radius:12px;padding:2px 10px;font-size:18px;font-weight:800}
+.player{position:absolute;z-index:4;transition:left .75s ease-in-out,top .75s ease-in-out;pointer-events:none;filter:drop-shadow(0 6px 3px rgba(0,0,0,.25))}
+.player.notrans{transition:none}
+.player.walk .av{animation:walk .25s infinite}
+.player .you{position:absolute;top:-30px;left:50%;transform:translateX(-50%);background:var(--pink);color:#fff;font-size:15px;font-weight:800;padding:2px 10px;border-radius:10px;white-space:nowrap}
+
+/* ---------- Place ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top))}
+.topbar h2{font-size:clamp(28px,5vw,42px);color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.25);text-align:center;flex:1}
+.scene{position:relative;margin:4px 14px;border-radius:36px;min-height:300px;overflow:hidden;display:flex;align-items:flex-end;justify-content:space-around;padding:20px 10px 26px;box-shadow:0 8px 0 rgba(0,0,0,.12)}
+.scene::after{content:'';position:absolute;left:0;right:0;bottom:0;height:70px;background:rgba(0,0,0,.08)}
+.scene .sdecor{position:absolute;top:14px;left:0;right:0;text-align:center;font-size:44px;letter-spacing:22px;opacity:.9}
+.npcwrap{position:relative;z-index:1;text-align:center}
+.npc{width:150px;height:150px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:96px;border:6px solid #fff;box-shadow:0 8px 0 rgba(0,0,0,.12)}
+.npcname{margin-top:8px;background:var(--navy);color:#fff;font-weight:800;font-size:20px;padding:4px 14px;border-radius:14px;display:inline-block}
+.bubble{position:relative;z-index:1;background:#fff;border-radius:28px;padding:16px 20px;font-size:24px;font-weight:600;max-width:440px;box-shadow:0 6px 0 rgba(0,0,0,.1);display:flex;gap:12px;align-items:center;align-self:center}
+.bubble::before{content:'';position:absolute;left:-18px;top:50%;border:12px solid transparent;border-right:18px solid #fff;transform:translateY(-50%)}
+.missions{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;padding:18px 14px 30px;max-width:1000px;width:100%;margin:0 auto}
+.mcard{display:flex;align-items:center;gap:14px;border:none;border-radius:26px;padding:14px 16px;background:#fff;min-height:96px;text-align:left;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.12)}
+.mcard:active{transform:translateY(4px)}
+.mcard.cur{background:#fff7d1;outline:5px solid var(--yellow);animation:popin .5s}
+.mcard.lockd{opacity:.6;cursor:default}
+.mnum{width:64px;height:64px;border-radius:20px;background:var(--blue);color:#fff;font-size:30px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;font-family:'Baloo 2'}
+.mcard.done .mnum{background:var(--green)}.mcard.lockd .mnum{background:#aaa}
+.mt{font-size:24px;font-weight:800;font-family:'Baloo 2'}
+.ms{font-size:17px;color:#666;font-weight:600}
+.mst{margin-left:auto;font-size:24px;font-weight:800;white-space:nowrap}
+
+/* ---------- Quiz ---------- */
+#quiz{background:linear-gradient(#e3f4ff,#fff8e7)}
+.dots{display:flex;gap:10px;flex:1;justify-content:center}
+.dot{width:40px;height:40px;border-radius:50%;background:#fff;border:4px solid #d0d7e2;display:flex;align-items:center;justify-content:center;font-size:20px;transition:transform .2s}
+.dot.now{border-color:var(--blue);transform:scale(1.25)}
+.dot.ok{background:#d3f9d8;border-color:var(--green)}.dot.no{background:#ffe3dc;border-color:var(--coral)}
+.qlv{background:var(--navy);color:#fff;font-weight:800;font-size:20px;padding:8px 14px;border-radius:16px;white-space:nowrap}
+.qmain{display:flex;flex-direction:column;align-items:center;gap:12px;padding:6px 14px 140px;width:100%;max-width:900px;margin:0 auto}
+.qnpc{display:flex;align-items:center;gap:20px;width:100%}
+.qnpc .npc{width:96px;height:96px;font-size:60px;flex:none}
+.qnpc .bubble{font-size:22px;max-width:none;flex:1}
+.qcard{background:#fff;border-radius:36px;padding:20px;width:100%;box-shadow:0 10px 0 rgba(0,0,0,.08);display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.qhead{display:flex;align-items:center;gap:14px;justify-content:center;width:100%}
+.qtext{font-size:clamp(24px,3.8vw,32px);font-weight:700;font-family:'Baloo 2';flex:1;text-align:left}
+.story{font-size:clamp(22px,3.4vw,28px);font-weight:600;background:var(--cream);border-radius:22px;padding:14px 20px;text-align:left;line-height:1.45;border-left:10px solid var(--yellow);width:100%}
+.qpic{font-size:clamp(80px,14vw,120px);line-height:1.1}
+.qbig{font-size:clamp(40px,8vw,68px);font-weight:800;font-family:'Baloo 2';color:var(--navy);background:var(--cream);border-radius:24px;padding:6px 28px;letter-spacing:3px}
+.qbig.tap{cursor:pointer}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;width:100%}
+.opt{min-height:96px;border:5px solid #e3e8f0;border-radius:26px;background:#fff;font-size:clamp(26px,4vw,34px);font-weight:800;font-family:'Baloo 2';cursor:pointer;box-shadow:0 6px 0 #e3e8f0;padding:8px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.opt small{font-size:.7em;color:#888}
+.opt.emo{font-size:64px}
+.opt:active{transform:translateY(4px)}
+.opt.right{background:#d3f9d8;border-color:var(--green);box-shadow:0 6px 0 #2f9e44;animation:popin .4s}
+.opt.wrong{background:#ffe3dc;border-color:var(--coral);box-shadow:0 6px 0 #e8590c}
+.opt.dim{opacity:.45}
+.slots{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:90px}
+.slot{min-width:90px;min-height:84px;border:5px dashed #b9c4d6;border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;font-family:'Baloo 2';padding:0 12px;background:#f6f9ff;cursor:pointer}
+.slot.full{border:5px solid var(--blue);background:#e6f0ff;animation:popin .3s}
+.slot.right{border-color:var(--green);background:#d3f9d8}
+.slot.wrong{border-color:var(--coral);background:#ffe3dc}
+.tiles{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.tile{min-width:84px;min-height:80px;padding:0 18px;border:none;border-radius:22px;background:var(--yellow);font-size:34px;font-weight:800;font-family:'Baloo 2';box-shadow:0 6px 0 var(--yellow2);cursor:pointer}
+.tile:nth-child(3n+2){background:var(--mint);box-shadow:0 6px 0 #3cc7a0}
+.tile:nth-child(3n){background:#ffc2dd;box-shadow:0 6px 0 var(--pink)}
+.tile.used{visibility:hidden}
+.tile:active{transform:translateY(4px)}
+.fb{position:fixed;left:0;right:0;bottom:0;padding:16px 18px calc(16px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;transform:translateY(120%);transition:transform .3s;z-index:20;font-size:clamp(22px,3.6vw,30px);font-weight:800;font-family:'Baloo 2'}
+.fb.on{transform:none}
+.fb.good{background:#b2f2bb;box-shadow:0 -6px 0 #69db7c}
+.fb.bad{background:#ffd8a8;box-shadow:0 -6px 0 #ffa94d}
+
+/* ---------- Modal / toast ---------- */
+#modal{position:fixed;inset:0;background:rgba(29,53,87,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+#modal.on{display:flex}
+.mbox{background:#fff;border-radius:36px;padding:24px;max-width:620px;width:100%;max-height:92vh;overflow:auto;text-align:center;animation:popin .4s;box-shadow:0 12px 0 rgba(0,0,0,.15)}
+.mbox h2{font-size:clamp(36px,7vw,54px);color:var(--blue)}
+.mbox p{font-size:24px;font-weight:600;margin:10px 0}
+.mrow{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.bigstars{font-size:72px;letter-spacing:6px;margin:6px 0}
+.bigstars span{display:inline-block;animation:popin .5s both}
+.bigstars .off{filter:grayscale(1);opacity:.3}
+.tag{display:inline-block;background:var(--cream);border-radius:18px;padding:8px 18px;font-size:24px;font-weight:800;margin:4px}
+.tag.new{background:#d3f9d8;animation:popin .5s .6s both}
+.shopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
+.item{background:var(--cream);border-radius:24px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.item .ie{font-size:56px}
+.item .in{font-size:20px;font-weight:800}
+.item .btn{font-size:18px;min-height:60px;padding:4px 12px;width:100%}
+#toast{position:fixed;top:24px;left:50%;transform:translate(-50%,-160%);background:var(--navy);color:#fff;font-size:22px;font-weight:700;padding:14px 26px;border-radius:24px;z-index:95;transition:transform .3s;text-align:center;max-width:90vw}
+#toast.on{transform:translate(-50%,0)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:85}
+</style>
+</head>
+<body>
+
+<!-- ================= TITLE ================= -->
+<div id="title" class="screen on">
+  <div class="sun">☀️</div>
+  <div class="cloud" style="top:8%;animation-duration:38s">☁️</div>
+  <div class="cloud" style="top:20%;animation-duration:52s;animation-delay:-20s">☁️</div>
+  <div class="tschool bounce">🏫</div>
+  <div class="logo">SEKOLAHKU RP</div>
+  <div class="sublogo">Bahasa Melayu Adventure</div>
+  <div class="tkids">🧒🏽📚👧🏻✏️🧒🏾</div>
+  <div class="darjah">Darjah 1 • 2 • 3 &nbsp;|&nbsp; KSSR Semakan</div>
+  <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:8px">
+    <button class="btn big pink" id="btnStart">▶ MULA MAIN</button>
+  </div>
+</div>
+
+<!-- ================= CREATE AVATAR ================= -->
+<div id="create" class="screen">
+  <h1 style="font-size:clamp(34px,6vw,52px);color:var(--pink);text-shadow:0 4px 0 #fff;margin:8px 0 14px;text-align:center">Siapa Kamu? 🎨</h1>
+  <div class="create-wrap">
+    <div class="preview">
+      <div id="cPrev"></div>
+      <div class="pname" id="cPrevName">Murid Baru</div>
+    </div>
+    <div class="options">
+      <div class="ogroup">
+        <h3>✏️ Nama Saya</h3>
+        <div style="display:flex;gap:10px">
+          <input id="cName" class="nameinput" maxlength="12" placeholder="Tulis nama..." autocomplete="off">
+          <button class="speak" id="cNameSay">🔊</button>
+        </div>
+      </div>
+      <div class="ogroup"><h3>🙋 Saya</h3><div class="chips" id="cGender"></div></div>
+      <div class="ogroup"><h3>💇 Gaya</h3><div class="chips" id="cStyle"></div></div>
+      <div class="ogroup"><h3>🎨 Warna Kulit</h3><div class="chips" id="cSkin"></div></div>
+      <div class="ogroup"><h3>👕 Warna Uniform</h3><div class="chips" id="cUni"></div></div>
+      <button class="btn big green" id="cDone">SIAP! JOM KE SEKOLAH 🏫</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MAP ================= -->
+<div id="map" class="screen">
+  <div class="hud">
+    <button class="hud-av" id="hudAv"></button>
+    <div class="hud-info">
+      <div class="hud-name" id="hName"></div>
+      <div class="xp"><div class="xpbar" id="hXp"></div></div>
+      <div class="hud-lv" id="hLv"></div>
+    </div>
+    <div class="pill">⭐ <span id="hStars">0</span></div>
+    <div class="pill">🪙 <span id="hCoins">0</span></div>
+    <button class="btn sm pink" id="shopBtn">🛍️ Kedai</button>
+    <button class="btn sm white" id="sndBtn">🔊</button>
+  </div>
+  <div class="hint"><span id="hintTxt"></span><button class="speak" id="hintSay">🔊</button></div>
+  <div class="mapwrap"><div class="schoolmap" id="schoolmap"></div></div>
+</div>
+
+<!-- ================= PLACE ================= -->
+<div id="place" class="screen">
+  <div class="topbar"><button class="btn sm white" id="backMap">⬅ Peta</button><h2 id="plName"></h2><div style="width:110px"></div></div>
+  <div class="scene" id="plScene">
+    <div class="sdecor" id="plDecor"></div>
+    <div class="npcwrap"><div class="npc bounce" id="plNpc"></div><div class="npcname" id="plNpcName"></div></div>
+    <div class="bubble"><span id="plBubble"></span><button class="speak" id="plSay">🔊</button></div>
+    <div class="npcwrap" id="plYou"></div>
+  </div>
+  <div class="missions" id="plMissions"></div>
+</div>
+
+<!-- ================= QUIZ ================= -->
+<div id="quiz" class="screen">
+  <div class="topbar"><button class="btn sm white" id="quitQ">✖</button><div class="dots" id="dots"></div><div class="qlv" id="qLv"></div></div>
+  <div class="qmain">
+    <div class="qnpc"><div class="npc" id="qNpc"></div><div class="bubble" id="qBubble"></div></div>
+    <div class="qcard" id="qcard"></div>
+  </div>
+  <div class="fb" id="fb"><span id="fbTxt"></span><button class="btn big blue" id="fbNext">Seterusnya ▶</button></div>
+</div>
+
+<div id="modal"><div class="mbox" id="mbox"></div></div>
+<div id="toast"></div>
+<canvas id="confetti"></canvas>
+
+<script>
+/* =====================================================================
+   SEKOLAHKU RP - Bahasa Melayu Adventure
+   Ikut KSSR Semakan Bahasa Melayu (Darjah 1-3)
+
+   ===== CARA TAMBAH LEVEL 11-30 =====
+   1. Tambah objek baru di hujung array LEVELS (id mesti berturutan: 11, 12, ...)
+      { id:11, darjah:3, place:'kantin', npc:'kiah',
+        title:'Tajuk Misi', topic:'Topik KSSR',
+        mission:'Ayat cikgu bila masuk tempat. {name} = nama pemain',
+        pool:[ ...soalan... ] }       // ATAU gen:function(){ return [5 soalan] }
+   2. Jenis soalan:
+      M(soalan, jawapan, [pilihan salah], {pic, big, say, emo, letters})
+         pic  = emoji gambar besar        big = teks besar
+         say  = ayat untuk dibaca (TTS)   emo = pilihan ialah emoji
+      B(soalan, [bahagian ikut turutan], [pengganggu], {pic, sep, say})
+         sep:'' untuk suku kata/huruf, sep:' ' untuk susun ayat
+   3. Tempat/NPC baru: tambah dalam PLACES, PLACE_ORDER dan NPCS.
+   Setiap level: 5 soalan dipilih rawak dari pool. Lulus = 4/5.
+   ===================================================================== */
+
+const PASS = 4, PER_LEVEL = 5, COIN_PER_CORRECT = 2, PASS_BONUS = 10;
+const SAVE_KEY = 'sekolahku_rp_v1';
+
+/* ---------------- Places & NPCs ---------------- */
+const PLACES = {
+  kelas:        {name:'Kelas 1A',      emoji:'✏️', color:'#ff9fc0', roof:'#e63973', bg:'linear-gradient(#ffe3ee,#ffc2d6)', decor:'📏🖍️📒🧮', top:'#ff7eb6'},
+  perpustakaan: {name:'Perpustakaan',  emoji:'📚', color:'#8fd0ff', roof:'#2f7fd1', bg:'linear-gradient(#e3f4ff,#b9e2ff)', decor:'📚📖📕📗', top:'#3a86ff'},
+  kantin:       {name:'Kantin',        emoji:'🍛', color:'#ffe08a', roof:'#f08c00', bg:'linear-gradient(#fff6d6,#ffe39a)', decor:'🍛🥤🍌🍞', top:'#f59f00'},
+  taman:        {name:'Taman Sekolah', emoji:'🌻', color:'#b5f0a8', roof:'#2f9e44', bg:'linear-gradient(#e6fff0,#b8f0c0)', decor:'🌳🌷🦋🌼', top:'#37b24d'},
+  bilikguru:    {name:'Bilik Guru',    emoji:'☕', color:'#d4c8ff', roof:'#6e56cf', bg:'linear-gradient(#f1edff,#d9d0ff)', decor:'🗂️🖥️☕📎', top:'#7c5cff'},
+  dewan:        {name:'Dewan',         emoji:'🎤', color:'#9ff0d8', roof:'#0ca678', bg:'linear-gradient(#e6fffa,#a8f0dc)', decor:'🎭🎤🏆🎶', top:'#12b886'},
+};
+const PLACE_ORDER = ['kelas','perpustakaan','kantin','taman','bilikguru','dewan'];
+const NPCS = {
+  ana:    {name:'Cikgu Ana',       face:'👩🏻‍🏫', voice:'Cikgu Ana'},
+  siti:   {name:'Puan Siti',       face:'🧕🏻'},
+  kiah:   {name:'Mak Cik Kiah',    face:'👵🏽'},
+  abu:    {name:'Pak Abu',         face:'👨🏾‍🌾'},
+  rahman: {name:'Cikgu Rahman',    face:'👨🏽‍🏫'},
+  meiling:{name:'Cikgu Mei Ling',  face:'🙋🏻‍♀️'},
+  zainab: {name:'Puan Guru Besar', face:'🧕🏽'},
+};
+
+/* ---------------- Question helpers ---------------- */
+const M = (q,a,o,x={}) => ({t:'mcq',q,a,o,...x});
+const B = (q,parts,x=[],o={}) => ({t:'build',q,parts,x,sep:'',...o});
+const S_ = (q,parts,pic) => B(q,parts,[],{pic,sep:' '});   // susun ayat
+const LAWAN = (w,a,o) => M(`Lawan bagi "${w}" ialah...`,a,o,{big:`${w} ↔ ?`,say:`Apakah lawan bagi ${w}?`});
+const SAMA  = (w,a,o) => M(`Maksud sama bagi "${w}" ialah...`,a,o,{big:`${w} = ?`,say:`Apakah perkataan yang sama maksud dengan ${w}?`});
+const IMB   = (pre,root,a,o) => M(`${pre} + ${root} = ?`,a,o,{big:`${pre} + ${root}`,say:`${pre.replace(/N?-$/,'')}, tambah ${root}. Apakah perkataannya?`});
+const P     = (story,q,a,o) => M(q,a,o,{story});   // pemahaman: petikan + soalan
+
+/* ---------------- Level 1 generator: huruf & bunyi ---------------- */
+const ABC = {a:['ayam','🐔'],e:['epal','🍎'],i:['ikan','🐟'],o:['oren','🍊'],u:['ular','🐍'],
+  b:['bola','⚽'],k:['kucing','🐱'],m:['monyet','🐒'],s:['sudu','🥄'],r:['rumah','🏠'],
+  p:['payung','☂️'],g:['gajah','🐘'],t:['topi','🎩'],l:['lampu','💡'],n:['nanas','🍍']};
+const VOW = ['a','e','i','o','u'], ALL = Object.keys(ABC);
+function genL1(){
+  const qs=[], vs=shuffle(VOW);
+  for(let i=0;i<2;i++){ const v=vs[i];
+    qs.push(M('Dengar bunyi. Pilih huruf yang betul!', v, pickN(VOW.filter(x=>x!==v),3),
+      {big:'🔊', letters:true, say:`${v}... ${v}... ${v}, untuk ${ABC[v][0]}`}));
+  }
+  const fl = pickN(ALL.filter(l=>!vs.slice(0,2).includes(l)),2);
+  fl.forEach(l=> qs.push(M('Apakah huruf pertama?', l, pickN(ALL.filter(x=>x!==l),3),
+      {pic:ABC[l][1], letters:true, say:`Ini ${ABC[l][0]}. Apakah huruf pertama untuk ${ABC[l][0]}?`})));
+  const w = pick(['bola','sudu','topi','rumah','gajah','nanas','lampu','monyet']);
+  const miss = w[1], shown = w.split('').map((c,i)=>i===1?'_':c).join(' ');
+  qs.push(M('Cari huruf yang hilang!', miss, pickN(VOW.filter(x=>x!==miss),3),
+      {pic:ABC[w[0]][1], big:shown, letters:true, say:`Cari huruf yang hilang. ${w}`}));
+  return shuffle(qs);
+}
+
+/* ---------------- Level 2 generator: suku kata KV ---------------- */
+const SK = [['ba','ju','👕'],['bu','ku','📘'],['bo','la','⚽'],['ka','ki','🦶'],['ku','da','🐴'],['la','bu','🎃'],
+  ['ro','ti','🍞'],['gi','gi','🦷'],['ko','pi','☕'],['su','su','🥛'],['ma','ta','👁️'],['ru','sa','🦌']];
+const SKX = ['bi','be','bo','ka','ki','ku','ma','mi','sa','si','pa','pu','ta','ti','na','ni','da','la'];
+function genL2(){
+  const w = shuffle(SK).slice(0,5);
+  return w.map((x,i)=> i<3
+    ? B('Gabungkan suku kata! Apa nama gambar ini?', [x[0],x[1]], pickN(SKX.filter(s=>s!==x[0]&&s!==x[1]),2),
+        {pic:x[2], say:'Gabungkan suku kata untuk gambar ini.'})
+    : M('Gabung suku kata. Pilih gambar yang betul!', x[2], pickN(SK.filter(y=>y!==x).map(y=>y[2]),3),
+        {big:`${x[0]} + ${x[1]}`, emo:true, say:`${x[0]}... ${x[1]}... Pilih gambar yang betul.`})
+  );
+}
+
+/* ======================= LEVELS ======================= */
+const LEVELS = [
+ {id:1, darjah:1, place:'kelas', npc:'ana', title:'Cari Huruf Hilang', topic:'Huruf vokal & konsonan',
+  mission:'Alamak {name}! Huruf-huruf di papan hitam hilang! Tolong Cikgu cari huruf yang betul ya.', gen:genL1},
+
+ {id:2, darjah:1, place:'perpustakaan', npc:'siti', title:'Susun Suku Kata', topic:'Suku kata terbuka KV',
+  mission:'Shh... {name}, suku kata di rak buku bersepah! Gabungkan suku kata jadi perkataan.', gen:genL2},
+
+ {id:3, darjah:1, place:'kantin', npc:'kiah', title:'Beli Makanan', topic:'Perkataan KV, KVK & KVKK',
+  mission:'Selamat datang ke kantin, {name}! Baca nama makanan dulu, baru boleh beli ya.', pool:[
+   M('Mana tulisan yang betul untuk gambar ini?','pisang',['pasang','pising'],{pic:'🍌'}),
+   M('Mana tulisan yang betul untuk gambar ini?','roti',['rata','ruti'],{pic:'🍞'}),
+   M('Mana tulisan yang betul untuk gambar ini?','susu',['sisu','sasa'],{pic:'🥛'}),
+   M('Mana tulisan yang betul untuk gambar ini?','nasi',['nisa','nasu'],{pic:'🍚'}),
+   M('Mana tulisan yang betul untuk gambar ini?','telur',['tilur','talar'],{pic:'🥚'}),
+   M('Kucing Mak Cik Kiah! Mana tulisan yang betul?','kucing',['kacang','kuning'],{pic:'🐱'}),
+   M('Adik bawa buku ke kantin. Mana tulisan yang betul?','buku',['baku','bulu'],{pic:'📚'}),
+   M('Baca perkataan. Pilih gambar yang betul!','🍗',['🍌','🥛','🍞'],{big:'AYAM',emo:true,say:'Baca perkataan ini. Pilih gambar yang betul.'}),
+   M('Baca perkataan. Pilih gambar yang betul!','🍎',['🍊','🍚','🥚'],{big:'EPAL',emo:true,say:'Baca perkataan ini. Pilih gambar yang betul.'}),
+   B('Eja nama makanan ini!',['s','u','s','u'],['a','i'],{pic:'🥛'}),
+   B('Eja nama makanan ini!',['r','o','t','i'],['a','e'],{pic:'🍞'}),
+   B('Eja nama makanan ini!',['n','a','s','i'],['o','u'],{pic:'🍚'}),
+   B('Eja nama makanan ini!',['k','e','k'],['a','o'],{pic:'🍰'}),
+ ]},
+
+ {id:4, darjah:1, place:'taman', npc:'abu', title:'Ayat di Taman', topic:'Bina ayat mudah',
+  mission:'Hai {name}! Perkataan di taman bertaburan ditiup angin. Susun jadi ayat yang betul!', pool:[
+   S_('Susun perkataan jadi ayat!',['Pak Abu','siram','bunga'],'👨🏾‍🌾🌻'),
+   S_('Susun perkataan jadi ayat!',['Adik','main','bola'],'⚽'),
+   S_('Susun perkataan jadi ayat!',['Burung','terbang','tinggi'],'🐦'),
+   S_('Susun perkataan jadi ayat!',['Saya','suka','sekolah'],'🏫'),
+   S_('Susun perkataan jadi ayat!',['Ali','tanam','pokok'],'🌳'),
+   S_('Susun perkataan jadi ayat!',['Kucing','minum','susu'],'🐱🥛'),
+   M('Mana ayat yang betul?','Ani baca buku.',['buku Ani baca.','baca buku Ani.'],{pic:'📖'}),
+   M('Pilih ayat yang sesuai dengan gambar.','Ikan berenang di kolam.',['Ikan terbang di langit.','Ikan tidur di katil.'],{pic:'🐟'}),
+   M('Pilih ayat yang sesuai dengan gambar.','Rama-rama hinggap di bunga.',['Rama-rama makan nasi.','Rama-rama naik bas.'],{pic:'🦋🌸'}),
+ ]},
+
+ {id:5, darjah:2, place:'bilikguru', npc:'rahman', title:'Fail Nama Cikgu', topic:'Kata nama am & kata nama khas',
+  mission:'Assalamualaikum {name}! Fail Cikgu bercampur. Bantu Cikgu asingkan kata nama am dan kata nama khas.', pool:[
+   M('Yang mana KATA NAMA KHAS?','Ahmad',['budak','murid'],{pic:'👦🏽'}),
+   M('Yang mana KATA NAMA AM?','kerusi',['Johor','Siti'],{pic:'🪑'}),
+   M('Kata nama khas mesti bermula dengan huruf...','besar',['kecil'],{big:'A  a'}),
+   M('Pilih ejaan yang betul!','Kuala Lumpur',['kuala lumpur','Kuala lumpur'],{pic:'🏙️'}),
+   M('"Comel" ialah nama kucing saya. Comel ialah kata nama...','khas',['am'],{pic:'🐈'}),
+   M('Pilih KATA NAMA untuk gambar ini.','pensel',['tulis','tajam'],{pic:'✏️'}),
+   M('Yang mana nama TEMPAT?','Pulau Langkawi',['Pak Abu','Cikgu Ana'],{pic:'🏝️'}),
+   M('Pilih kata nama am untuk haiwan ini.','gajah',['Melaka','besar'],{pic:'🐘'}),
+   M('Cikgu Rahman mengajar di ___ Ceria.','Sekolah',['sekolah','SEKOLAH'],{pic:'🏫',say:'Cikgu Rahman mengajar di, tempat kosong, Ceria. Pilih ejaan yang betul.'}),
+ ]},
+
+ {id:6, darjah:2, place:'dewan', npc:'meiling', title:'Hari Sukan Dewan', topic:'Kata kerja',
+  mission:'Jom bersukan, {name}! Teka apa yang kawan-kawan sedang buat di dewan.', pool:[
+   M('Apa yang dia buat?','berlari',['tidur','makan'],{pic:'🏃🏽'}),
+   M('Apa yang dia buat?','berenang',['membaca','menyanyi'],{pic:'🏊🏻'}),
+   M('Apa yang dia buat?','membaca',['berlari','menari'],{pic:'📖'}),
+   M('Apa yang dia buat?','menulis',['minum','berenang'],{pic:'✍🏽'}),
+   M('Apa yang dia buat?','tidur',['melompat','menulis'],{pic:'😴'}),
+   M('Apa yang dia buat?','menyanyi',['menyapu','tidur'],{pic:'🎤'}),
+   M('Apa yang dia buat?','menari',['makan','membaca'],{pic:'💃🏻'}),
+   M('Yang mana KATA KERJA?','melompat',['meja','merah'],{pic:'🤸🏽'}),
+   S_('Susun ayat!',['Murid','menyanyi','lagu','Negaraku'],'🎤🇲🇾'),
+ ]},
+
+ {id:7, darjah:2, place:'kelas', npc:'ana', title:'Warna & Saiz', topic:'Kata adjektif',
+  mission:'Selamat kembali {name}! Hari ini kita belajar perkataan yang menerangkan benda.', pool:[
+   M('Gajah itu sangat ___.','besar',['kecil','nipis'],{pic:'🐘'}),
+   M('Semut itu ___.','kecil',['besar','tinggi'],{pic:'🐜'}),
+   M('Strawberi berwarna ___.','merah',['biru','hijau'],{pic:'🍓'}),
+   M('Kura-kura berjalan dengan ___.','perlahan',['laju','tinggi'],{pic:'🐢'}),
+   M('Ais terasa ___.','sejuk',['panas','manis'],{pic:'🧊'}),
+   M('Gula-gula rasanya ___.','manis',['masin','pahit'],{pic:'🍬'}),
+   M('Limau rasanya ___.','masam',['manis','sejuk'],{pic:'🍋'}),
+   M('Zirafah mempunyai leher yang ___.','panjang',['pendek','bulat'],{pic:'🦒'}),
+   M('Lawan bagi "tinggi" ialah...','rendah',['besar','laju'],{big:'tinggi ↔ ?'}),
+ ]},
+
+ {id:8, darjah:2, place:'perpustakaan', npc:'siti', title:'Kamus Ajaib', topic:'Imbuhan awalan meN- & ber-',
+  mission:'{name}, kamus ajaib perpustakaan rosak! Tambah imbuhan yang betul untuk baiki kamus.', pool:[
+   M('meN- + baca = ?','membaca',['mebaca','menbaca'],{big:'meN- + baca',say:'me, tambah baca. Apakah perkataannya?'}),
+   M('meN- + tulis = ?','menulis',['mentulis','metulis'],{big:'meN- + tulis',say:'me, tambah tulis. Apakah perkataannya?'}),
+   M('meN- + sapu = ?','menyapu',['mensapu','mesapu'],{big:'meN- + sapu',say:'me, tambah sapu. Apakah perkataannya?'}),
+   M('ber- + main = ?','bermain',['bemain','mermain'],{big:'ber- + main',say:'ber, tambah main. Apakah perkataannya?'}),
+   M('ber- + lari = ?','berlari',['belari','merlari'],{big:'ber- + lari',say:'ber, tambah lari. Apakah perkataannya?'}),
+   M('Adik sedang ___ buku cerita.','membaca',['baca','bacaan'],{pic:'📖'}),
+   M('Ibu ___ lantai.','menyapu',['sapu','penyapu'],{pic:'🧹'}),
+   M('Ayah ___ nasi goreng.','memasak',['masak','masakan'],{pic:'🍳'}),
+   M('Kami ___ di padang.','bermain',['main','mainan'],{pic:'⚽'}),
+ ]},
+
+ {id:9, darjah:2, place:'taman', npc:'abu', title:'Jambatan Kata', topic:'Kata hubung & tanda baca',
+  mission:'Jambatan di taman putus, {name}! Sambungkan ayat dengan kata hubung yang betul.', pool:[
+   M('Saya suka epal ___ pisang.','dan',['tetapi','kerana'],{pic:'🍎🍌'}),
+   M('Kamu mahu teh ___ kopi?','atau',['dan','kerana'],{pic:'☕'}),
+   M('Ali rajin ___ adiknya malas.','tetapi',['dan','atau'],{pic:'📚😴'}),
+   M('Dia lewat ___ bangun lambat.','kerana',['atau','dan'],{pic:'⏰'}),
+   M('Pokok itu tinggi ___ rendang.','dan',['atau','kerana'],{pic:'🌳'}),
+   M('Saya mahu bermain ___ hujan turun.','tetapi',['dan','atau'],{pic:'🌧️'}),
+   M('Bunga itu layu ___ tidak disiram.','kerana',['atau','dan'],{pic:'🥀'}),
+   M('Yang mana KATA HUBUNG?','dan',['meja','cantik'],{pic:'🔗'}),
+   M('Pilih tanda baca: "Siapakah nama kamu__"','?',['.',','],{big:'? . ,',say:'Siapakah nama kamu. Pilih tanda baca yang betul.'}),
+ ]},
+
+ {id:10, darjah:2, place:'dewan', npc:'zainab', title:'Pertandingan Akhir', topic:'Simpulan bahasa',
+  mission:'Tahniah {name} kerana sampai ke pertandingan akhir! Jawab soalan simpulan bahasa untuk menang piala.', pool:[
+   M('"Ringan tulang" bermaksud...','rajin',['malas','kuat'],{pic:'🧹😊'}),
+   M('"Kaki bangku" bermaksud...','tidak pandai main bola',['kaki kerusi','suka duduk'],{pic:'⚽'}),
+   M('"Panjang tangan" bermaksud...','suka mencuri',['tangan panjang','suka menolong'],{pic:'🖐️'}),
+   M('"Cakar ayam" bermaksud...','tulisan tidak kemas',['kaki ayam','ayam marah'],{pic:'✍️'}),
+   M('"Buah hati" bermaksud...','orang yang disayangi',['buah manis','jantung'],{pic:'💖'}),
+   M('"Besar kepala" bermaksud...','degil',['pandai','sakit kepala'],{pic:'😤'}),
+   M('"Anak emas" bermaksud...','orang kesayangan',['anak orang kaya','emas kecil'],{pic:'🌟'}),
+   M('Abu selalu membantu ibu. Abu seorang yang ___.','ringan tulang',['kaki bangku','panjang tangan'],{pic:'👦🏽🧺'}),
+ ]},
+
+ /* ===================== DARJAH 2 (lanjutan) ===================== */
+ {id:11, darjah:2, place:'kantin', npc:'kiah', title:'Siapa Beli Apa?', topic:'Kata ganti nama diri',
+  mission:'{name}, kantin sangat sibuk hari ini! Bantu Mak Cik tahu SIAPA yang beli makanan.', pool:[
+   M('Ali berkata, "___ suka makan nasi lemak."','Saya',['Dia','Mereka'],{pic:'👦🏽🍛'}),
+   M('Ani dan Siti sedang makan. ___ makan roti.','Mereka',['Saya','Kamu'],{pic:'👧🏻👧🏽🍞'}),
+   M('Ini Abu. ___ penjual air.','Dia',['Kami','Kamu'],{pic:'👨🏾🥤'}),
+   M('Saya dan adik beratur. ___ mahu beli kuih.','Kami',['Mereka','Dia'],{pic:'🧒🏽👦🏻'}),
+   M('Mak Cik Kiah bertanya, "___ mahu air apa?"','Kamu',['Saya','Mereka'],{pic:'👵🏽🥤'}),
+   M('Yang mana kata ganti nama diri PERTAMA?','saya',['dia','mereka'],{pic:'🙋🏽'}),
+   M('Kata ganti nama untuk RAMAI orang lain ialah...','mereka',['dia','saya'],{pic:'👨‍👩‍👧‍👦'}),
+   M('"Kita" bermaksud...','saya dan kamu',['dia seorang','mereka sahaja'],{pic:'🤝'}),
+ ]},
+
+ {id:12, darjah:2, place:'bilikguru', npc:'rahman', title:'Wartawan Cilik', topic:'Kata tanya',
+  mission:'{name}, kamu jadi wartawan sekolah hari ini! Pilih kata tanya yang betul untuk temu bual.', pool:[
+   M('___ nama kamu?','Siapakah',['Bilakah','Berapakah'],{pic:'🧒🏽'}),
+   M('___ kamu tinggal?','Di manakah',['Siapakah','Berapakah'],{pic:'🏠'}),
+   M('___ harga buku ini?','Berapakah',['Siapakah','Di manakah'],{pic:'📘'}),
+   M('___ kamu datang lewat?','Mengapakah',['Berapakah','Siapakah'],{pic:'⏰'}),
+   M('___ cuti sekolah bermula?','Bilakah',['Siapakah','Di manakah'],{pic:'📅'}),
+   M('___ yang kamu bawa itu?','Apakah',['Siapakah','Bilakah'],{pic:'🎁'}),
+   M('___ cara membuat layang-layang?','Bagaimanakah',['Siapakah','Berapakah'],{pic:'🪁'}),
+   M('Ayat tanya diakhiri dengan tanda...','?',['.','!'],{big:'? . !',say:'Ayat tanya diakhiri dengan tanda apa?'}),
+ ]},
+
+ {id:13, darjah:2, place:'kelas', npc:'ana', title:'Kira Barang Kelas', topic:'Penjodoh bilangan',
+  mission:'Hari ini kita kira barang dalam kelas, {name}! Pilih penjodoh bilangan yang betul.', pool:[
+   M('Saya ada se___ kucing.','ekor',['buah','biji'],{pic:'🐱'}),
+   M('Ayah membeli se___ kereta.','buah',['ekor','helai'],{pic:'🚗'}),
+   M('Ibu memotong se___ tembikai.','biji',['batang','helai'],{pic:'🍉'}),
+   M('Adik ada se___ pensel.','batang',['ekor','kuntum'],{pic:'✏️'}),
+   M('Kakak memakai se___ baju.','helai',['biji','ekor'],{pic:'👕'}),
+   M('Cikgu diberi se___ bunga mawar.','kuntum',['batang','buah'],{pic:'🌹'}),
+   M('Dua ___ gajah di zoo.','ekor',['orang','buah'],{pic:'🐘🐘'}),
+   M('Tiga ___ murid sedang membaca.','orang',['ekor','biji'],{pic:'👧🏻👦🏽🧒🏾'}),
+ ]},
+
+ {id:14, darjah:2, place:'perpustakaan', npc:'siti', title:'Ejaan Istimewa', topic:'Diftong (ai, au, oi) & digraf (ng, ny, sy, kh)',
+  mission:'{name}, ada perkataan istimewa dalam buku ini. Eja dengan betul ya!', pool:[
+   B('Eja perkataan ini!',['pan','tai'],['pun','tei'],{pic:'🏖️',say:'Eja perkataan pantai.'}),
+   B('Eja perkataan ini!',['pi','sau'],['pa','su'],{pic:'🔪',say:'Eja perkataan pisau.'}),
+   B('Eja perkataan ini!',['ker','bau'],['kar','bu'],{pic:'🐃',say:'Eja perkataan kerbau.'}),
+   B('Eja perkataan ini!',['nya','muk'],['nga','mok'],{pic:'🦟',say:'Eja perkataan nyamuk.'}),
+   B('Eja perkataan ini!',['bu','nga'],['nya','ba'],{pic:'🌸',say:'Eja perkataan bunga.'}),
+   M('Pilih ejaan yang betul.','syarikat',['sarikat','siarikat'],{pic:'🏢'}),
+   M('Pilih ejaan yang betul.','khemah',['kehmah','hkemah'],{pic:'⛺'}),
+   M('Pilih ejaan yang betul.','pulau',['pulaw','puloh'],{pic:'🏝️'}),
+   M('Pilih ejaan yang betul.','dodoi',['dodoy','dodui'],{pic:'👶🏽🎶',say:'Ibu menyanyikan lagu dodoi. Pilih ejaan yang betul.'}),
+ ]},
+
+ {id:15, darjah:2, place:'taman', npc:'abu', title:'Cari Jalan di Taman', topic:'Kata sendi nama',
+  mission:'Pak Abu sesat di taman, {name}! Gunakan kata sendi nama untuk tunjuk jalan.', pool:[
+   M('Bunga itu ditanam ___ taman.','di',['ke','dari'],{pic:'🌷'}),
+   M('Ali pergi ___ sekolah.','ke',['di','pada'],{pic:'🏫'}),
+   M('Pak Abu baru pulang ___ kebun.','dari',['ke','di'],{pic:'👨🏾‍🌾'}),
+   M('Siti memberi hadiah ___ ibunya.','kepada',['ke','di'],{pic:'🎁'}),
+   M('Buku itu ada ___ saya.','pada',['ke','dari'],{pic:'📗'}),
+   M('Burung terbang ___ pokok ke pokok.','dari',['di','kepada'],{pic:'🐦'}),
+   M('Kami berkelah ___ tepi pantai.','di',['kepada','dari'],{pic:'🏖️'}),
+   M('Yang mana KATA SENDI NAMA?','ke',['lari','merah'],{pic:'➡️'}),
+ ]},
+
+ {id:16, darjah:2, place:'kantin', npc:'kiah', title:'Kira Duit Kantin', topic:'Kata bilangan',
+  mission:'Mak Cik perlu kira barang, {name}. Tolong baca nombor dan kata bilangan!', pool:[
+   M('Berapa biji epal?','tiga',['dua','empat'],{pic:'🍎🍎🍎'}),
+   M('Berapa ekor ikan?','lima',['empat','enam'],{pic:'🐟🐟🐟🐟🐟'}),
+   M('Pilih perkataan untuk nombor ini.','sepuluh',['seratus','sebelas'],{big:'10'}),
+   M('Pilih perkataan untuk nombor ini.','dua puluh',['dua belas','dua ratus'],{big:'20'}),
+   M('Pilih perkataan untuk nombor ini.','lima belas',['lima puluh','lima'],{big:'15'}),
+   M('Pilih nombor untuk perkataan ini.','100',['10','1000'],{big:'seratus'}),
+   M('Kek dipotong dua sama besar. Setiap satu ialah...','separuh',['semua','sepuluh'],{pic:'🍰'}),
+   M('___ murid mesti beratur. (setiap seorang)','Semua',['Separuh','Sedikit'],{pic:'🧍🏽🧍🏻🧍🏾🧍🏽'}),
+ ]},
+
+ {id:17, darjah:2, place:'dewan', npc:'meiling', title:'Permainan Terbalik', topic:'Antonim (lawan kata)',
+  mission:'Jom main Permainan Terbalik di dewan, {name}! Cari lawan bagi setiap perkataan.', pool:[
+   LAWAN('besar','kecil',['tinggi','luas']),
+   LAWAN('panas','sejuk',['manis','basah']),
+   LAWAN('siang','malam',['pagi','petang']),
+   LAWAN('gembira','sedih',['suka','ketawa']),
+   LAWAN('laju','perlahan',['cepat','jauh']),
+   LAWAN('buka','tutup',['masuk','tolak']),
+   LAWAN('naik','turun',['atas','tinggi']),
+   LAWAN('kotor','bersih',['busuk','basah']),
+   LAWAN('kuat','lemah',['berat','keras']),
+ ]},
+
+ /* ===================== DARJAH 3 ===================== */
+ {id:18, darjah:3, place:'kelas', npc:'ana', title:'Kembar Perkataan', topic:'Sinonim (kata seerti)',
+  mission:'Selamat datang ke Darjah 3, {name}! Cari perkataan kembar yang sama maksud.', pool:[
+   SAMA('cantik','indah',['hodoh','kecil']),
+   SAMA('pandai','bijak',['malas','lambat']),
+   SAMA('gembira','riang',['sedih','marah']),
+   SAMA('cepat','laju',['lambat','lemah']),
+   SAMA('emak','ibu',['ayah','nenek']),
+   SAMA('sedih','pilu',['ceria','gembira']),
+   SAMA('mudah','senang',['susah','sukar']),
+   SAMA('marah','berang',['senyum','tenang']),
+ ]},
+
+ {id:19, darjah:3, place:'perpustakaan', npc:'siti', title:'Ekor Perkataan', topic:'Imbuhan akhiran -an, -kan, -i',
+  mission:'{name}, perkataan dalam buku ini hilang ekornya! Pilih imbuhan akhiran yang betul.', pool:[
+   M('makan + -an = ?','makanan',['makanun','makankan'],{big:'makan + -an'}),
+   M('minum + -an = ?','minuman',['minumkan','minumi'],{big:'minum + -an'}),
+   M('Kakak membeli ___ di kedai. (main + -an)','mainan',['mainkan','maini'],{pic:'🧸'}),
+   M('Ibu ___ adik cerita. (baca + -kan)','bacakan',['bacaan','bacai'],{pic:'👩🏽📖'}),
+   M('Tolong ___ pintu itu. (buka + -kan)','bukakan',['bukaan','bukai'],{pic:'🚪'}),
+   M('Jangan ___ adik kamu. (marah + -i)','marahi',['marahan','marahkan'],{pic:'😠'}),
+   M('Pilih perkataan yang ada akhiran -an.','tulisan',['menulis','bertulis'],{pic:'✍️'}),
+   M('Siapakah ___ lagu ini? (nyanyi + -kan)','nyanyikan',['nyanyian','nyanyii'],{pic:'🎤'}),
+ ]},
+
+ {id:20, darjah:3, place:'bilikguru', npc:'rahman', title:'Sandwic Perkataan', topic:'Imbuhan apitan',
+  mission:'{name}, imbuhan apitan macam sandwic, ada depan dan belakang! Jom cuba.', pool:[
+   M('ke- + sihat + -an = ?','kesihatan',['kesihatkan','pesihatan'],{big:'ke- sihat -an',say:'ke, sihat, an. Apakah perkataannya?'}),
+   M('ke- + gembira + -an = ?','kegembiraan',['bergembiraan','kegembirakan'],{big:'ke- gembira -an',say:'ke, gembira, an. Apakah perkataannya?'}),
+   M('ber- + lari + -an = ?','berlarian',['kelarian','berlarikan'],{big:'ber- lari -an',say:'ber, lari, an. Apakah perkataannya?'}),
+   M('per- + jalan + -an = ?','perjalanan',['pejalanan','kejalanan'],{big:'per- jalan -an',say:'per, jalan, an. Apakah perkataannya?'}),
+   M('per- + main + -an = ?','permainan',['pemainan','kemainan'],{big:'per- main -an',say:'per, main, an. Apakah perkataannya?'}),
+   M('Murid-murid ___ dengan cikgu. (ber- salam -an)','bersalaman',['kesalaman','bersalamkan'],{pic:'🤝'}),
+   M('Kami gembira atas ___ pasukan kami. (ke- menang -an)','kemenangan',['bermenangan','kemenangkan'],{pic:'🏆'}),
+   M('Jagalah ___ kelas. (ke- bersih -an)','kebersihan',['berbersihan','kebersihkan'],{pic:'🧹'}),
+ ]},
+
+ {id:21, darjah:3, place:'kantin', npc:'kiah', title:'Kuih-Muih Kantin', topic:'Kata ganda',
+  mission:'Banyak kuih-muih di kantin hari ini, {name}! Jom belajar kata ganda.', pool:[
+   M('Banyak budak ialah...','budak-budak',['budak budak','budakbudak'],{pic:'🧒🏽🧒🏻🧒🏾'}),
+   M('Kata ganda untuk pelbagai jenis kuih ialah...','kuih-muih',['kuih-kuih-kuih','kuih kuih'],{pic:'🍡🧁🍪'}),
+   M('Gandaan separa bagi "laki-laki" ialah...','lelaki',['lalaki','lilaki'],{pic:'👨🏽'}),
+   M('Gandaan separa bagi "jari-jari" ialah...','jejari',['jajari','jiri'],{pic:'🎡'}),
+   M('Pilih kata ganda BERENTAK.','sayur-mayur',['buku-buku','rumah-rumah'],{pic:'🥬🥕'}),
+   M('Pilih kata ganda PENUH.','kucing-kucing',['sayur-mayur','lauk-pauk'],{pic:'🐱🐱'}),
+   M('Nasi dimakan dengan ___. (pelbagai lauk)','lauk-pauk',['lauk-lauk-lauk','laukpauk'],{pic:'🍛🍗'}),
+   M('"Kanak-kanak" bermaksud...','ramai budak kecil',['seorang budak','orang tua'],{pic:'🧒🏽👧🏻'}),
+ ]},
+
+ {id:22, darjah:3, place:'taman', npc:'abu', title:'Rahsia Pak Abu', topic:'Peribahasa',
+  mission:'{name}, Pak Abu ada banyak peribahasa lama. Boleh teka maksudnya?', pool:[
+   M('"Seperti katak di bawah tempurung" bermaksud...','kurang pengetahuan',['katak yang comel','sangat berani'],{pic:'🐸'}),
+   M('"Bagai aur dengan tebing" bermaksud...','saling membantu',['selalu bergaduh','tinggal di sungai'],{pic:'🎋'}),
+   M('"Bagai isi dengan kuku" bermaksud...','sangat rapat',['suka bergaduh','kuku panjang'],{pic:'💞'}),
+   M('"Berat sama dipikul, ringan sama dijinjing" bermaksud...','bekerjasama',['angkat barang berat','malas bekerja'],{pic:'🤝'}),
+   M('"Sediakan payung sebelum hujan" bermaksud...','bersedia lebih awal',['beli payung baru','suka hujan'],{pic:'☂️'}),
+   M('"Air dicincang tidak akan putus" bermaksud...','adik-beradik sukar berpisah',['air tidak boleh dipotong','suka main air'],{pic:'💧'}),
+   M('"Melentur buluh biarlah dari rebungnya" bermaksud...','didik anak sejak kecil',['potong buluh','tanam rebung'],{pic:'🎍'}),
+   M('Ali dan Abu selalu tolong-menolong. Mereka ___.','bagai aur dengan tebing',['seperti katak di bawah tempurung','sediakan payung sebelum hujan'],{pic:'👦🏽👦🏻'}),
+ ]},
+
+ {id:23, darjah:3, place:'dewan', npc:'meiling', title:'Pentas Lakonan', topic:'Jenis ayat',
+  mission:'Lakonan akan bermula, {name}! Pelakon perlu tahu jenis ayat dalam skrip.', pool:[
+   M('"Tolong tutup pintu." ialah ayat...','perintah',['tanya','seruan'],{pic:'🚪'}),
+   M('"Di manakah beg saya?" ialah ayat...','tanya',['penyata','perintah'],{pic:'🎒'}),
+   M('"Wah, cantiknya bunga itu!" ialah ayat...','seruan',['tanya','perintah'],{pic:'🌺'}),
+   M('"Saya murid Darjah 3." ialah ayat...','penyata',['seruan','tanya'],{pic:'🧒🏽'}),
+   M('Ayat seruan diakhiri dengan tanda...','!',['?','.'],{big:'! ? .',say:'Ayat seruan diakhiri dengan tanda apa?'}),
+   S_('Susun ayat tanya!',['Bilakah','kita','akan','berkelah?'],'🧺'),
+   S_('Susun ayat seruan!',['Syabas,','kamu','sudah','menang!'],'🏆'),
+   S_('Susun ayat!',['Kami','membaca','buku','di','perpustakaan'],'📚'),
+ ]},
+
+ {id:24, darjah:3, place:'kelas', npc:'ana', title:'Betul atau Bukan?', topic:'Kata pemeri & kata nafi',
+  mission:'{name}, Cikgu ada ayat yang perlu dibetulkan. Pilih ialah, adalah, tidak atau bukan.', pool:[
+   M('Ali ___ ketua kelas 3 Bestari.','ialah',['adalah','tidak'],{pic:'👦🏽'}),
+   M('Kuala Lumpur ___ ibu negara Malaysia.','ialah',['adalah','tidak'],{pic:'🏙️'}),
+   M('Hadiah itu ___ untuk kamu.','adalah',['ialah','bukan'],{pic:'🎁'}),
+   M('Kelas kami ___ di tingkat dua.','adalah',['ialah','bukan'],{pic:'🏫'}),
+   M('Kucing itu ___ makan sayur.','tidak',['bukan','ialah'],{pic:'🐱🥬'}),
+   M('Itu ___ kereta saya.','bukan',['tidak','adalah'],{pic:'🚗'}),
+   M('Dia ___ abang saya, dia sepupu saya.','bukan',['tidak','ialah'],{pic:'👦🏻'}),
+   M('Air ini ___ sejuk.','tidak',['bukan','ialah'],{pic:'🥤'}),
+ ]},
+
+ {id:25, darjah:3, place:'perpustakaan', npc:'siti', title:'Kelab Membaca', topic:'Pemahaman petikan',
+  mission:'Selamat datang ke Kelab Membaca, {name}! Baca cerita pendek, kemudian jawab soalan.', pool:[
+   P('Pada hari Sabtu, Amir pergi ke pasar bersama ayah. Mereka membeli ikan dan sayur.','Bilakah Amir pergi ke pasar?','hari Sabtu',['hari Ahad','hari Isnin']),
+   P('Pada hari Sabtu, Amir pergi ke pasar bersama ayah. Mereka membeli ikan dan sayur.','Siapakah yang pergi bersama Amir?','ayah',['ibu','kakak']),
+   P('Pada hari Sabtu, Amir pergi ke pasar bersama ayah. Mereka membeli ikan dan sayur.','Apakah yang mereka beli?','ikan dan sayur',['roti dan susu','buku dan pensel']),
+   P('Siti suka membaca. Setiap petang, dia membaca buku cerita di perpustakaan.','Apakah hobi Siti?','membaca',['menari','memasak']),
+   P('Siti suka membaca. Setiap petang, dia membaca buku cerita di perpustakaan.','Di manakah Siti membaca?','di perpustakaan',['di kantin','di padang']),
+   P('Siti suka membaca. Setiap petang, dia membaca buku cerita di perpustakaan.','Bilakah Siti membaca?','setiap petang',['setiap pagi','setiap malam']),
+   P('Kucing Mira bernama Tompok. Tompok berbulu putih dan suka tidur di atas sofa.','Apakah nama kucing Mira?','Tompok',['Comel','Oyen']),
+   P('Kucing Mira bernama Tompok. Tompok berbulu putih dan suka tidur di atas sofa.','Di manakah Tompok suka tidur?','di atas sofa',['di bawah meja','di dalam kotak']),
+ ]},
+
+ {id:26, darjah:3, place:'taman', npc:'abu', title:'Gabung Dua Kata', topic:'Kata majmuk',
+  mission:'{name}, dua perkataan boleh bergabung jadi makna baru! Jom cari kata majmuk.', pool:[
+   M('Pilih kata majmuk untuk gambar ini.','kapal terbang',['kapal laut','kereta api'],{pic:'✈️'}),
+   M('Pilih kata majmuk untuk gambar ini.','kereta api',['kereta lembu','kapal terbang'],{pic:'🚆'}),
+   M('Pilih kata majmuk untuk gambar ini.','jam tangan',['jam dinding','tangan jam'],{pic:'⌚'}),
+   M('Pilih kata majmuk untuk gambar ini.','air terjun',['air mata','terjun air'],{pic:'🏞️'}),
+   M('Pilih kata majmuk untuk gambar ini.','bola sepak',['bola tampar','bola keranjang'],{pic:'⚽'}),
+   M('Pilih kata majmuk untuk gambar ini.','kuda belang',['kuda padi','belang kuda'],{pic:'🦓'}),
+   M('Pilih kata majmuk untuk gambar ini.','jalan raya',['raya jalan','jalan kaki'],{pic:'🛣️'}),
+   M('Kata majmuk seperti "kapal terbang" biasanya ditulis...','terpisah',['bercantum','dengan sempang'],{big:'kapal terbang'}),
+ ]},
+
+ {id:27, darjah:3, place:'kantin', npc:'kiah', title:'Dapur Ajaib', topic:'Imbuhan meN- (mem-, men-, meng-, meny-)',
+  mission:'Mak Cik Kiah sedang memasak, {name}! Pilih imbuhan meN- yang betul untuk setiap kerja.', pool:[
+   IMB('meN-','potong','memotong',['mepotong','menpotong']),
+   IMB('meN-','tolong','menolong',['metolong','mentolong']),
+   IMB('meN-','gosok','menggosok',['megosok','mengosok']),
+   IMB('meN-','kira','mengira',['mekira','mengkira']),
+   IMB('meN-','cuci','mencuci',['mecuci','menyuci']),
+   IMB('meN-','jual','menjual',['mejual','menyual']),
+   IMB('meN-','lukis','melukis',['menlukis','mellukis']),
+   IMB('meN-','ambil','mengambil',['meambil','menambil']),
+ ]},
+
+ {id:28, darjah:3, place:'bilikguru', npc:'rahman', title:'Semak Karangan', topic:'Tanda baca & huruf besar',
+  mission:'Cikgu Rahman perlukan pembantu semak karangan, {name}! Cari ayat dengan tanda baca yang betul.', pool:[
+   M('Pilih ayat yang betul.','Saya tinggal di Ipoh.',['saya tinggal di ipoh.','Saya tinggal di ipoh'],{pic:'🏠'}),
+   M('Pilih ayat yang betul.','Bilakah kamu pulang?',['Bilakah kamu pulang.','bilakah kamu pulang?'],{pic:'🏡'}),
+   M('Pilih ayat yang betul.','Ibu membeli ikan, sayur dan buah.',['Ibu membeli ikan sayur, dan buah.','ibu membeli ikan, sayur dan buah'],{pic:'🛒'}),
+   M('Tanda baca untuk memisahkan senarai ialah...','koma (,)',['noktah (.)','tanda soal (?)'],{big:'epal, oren, pisang'}),
+   M('Pilih tanda baca: "Aduh__ sakitnya kaki saya"','!',['?',','],{big:'! ? ,',say:'Aduh, sakitnya kaki saya. Pilih tanda baca yang betul.'}),
+   M('Huruf besar digunakan pada...','awal ayat',['tengah perkataan','hujung ayat'],{big:'Ali makan.'}),
+   M('Pilih ejaan nama hari yang betul.','Isnin',['isnin','ISNIN'],{pic:'📅'}),
+   M('Ayat penyata diakhiri dengan...','noktah (.)',['tanda seru (!)','koma (,)'],{big:'Adik tidur.'}),
+ ]},
+
+ {id:29, darjah:3, place:'dewan', npc:'meiling', title:'Hari Sukan Juara', topic:'Kata penguat & perbandingan',
+  mission:'Hari Sukan sudah tiba, {name}! Siapa lebih laju? Siapa paling tinggi? Jom bandingkan!', pool:[
+   M('Gajah ___ besar daripada kucing.','lebih',['paling','sangat'],{pic:'🐘🐱'}),
+   M('Kura-kura ___ perlahan daripada arnab.','lebih',['paling','ter'],{pic:'🐢🐇'}),
+   M('Zirafah haiwan yang ___ tinggi di zoo.','paling',['lebih','kurang'],{pic:'🦒'}),
+   M('Ali berlari ___ laju dalam kelas. Dia johan!','paling',['kurang','lebih'],{pic:'🏃🏽🥇'}),
+   M('Air ini ___ panas, tidak boleh diminum.','terlalu',['kurang','sedikit'],{pic:'☕'}),
+   M('Pilih KATA PENGUAT.','sangat',['meja','berlari'],{pic:'💪'}),
+   IMB('ter-','tinggi','tertinggi',['tetinggi','tertinggian']),
+   M('"Tercantik" bermaksud...','paling cantik',['kurang cantik','tidak cantik'],{pic:'🌸'}),
+ ]},
+
+ {id:30, darjah:3, place:'dewan', npc:'zainab', title:'Juara Bahasa Melayu', topic:'Ulangkaji semua topik',
+  mission:'Inilah pertandingan terbesar, {name}! Soalan dari semua topik. Menang, kamu jadi JUARA BAHASA MELAYU!',
+  gen(){ return shuffle(LEVELS.filter(l=>l.id>=5&&l.id<30)).slice(0,PER_LEVEL).map(l=>l.gen?l.gen()[0]:pick(l.pool)); }},
+];
+
+/* ---------------- Shop ---------------- */
+const SHOP = [
+  {id:'topi',e:'🧢',n:'Topi',p:10,slot:'head'},{id:'reben',e:'🎀',n:'Reben',p:10,slot:'head'},
+  {id:'cermin',e:'🕶️',n:'Cermin Mata',p:15,slot:'face'},{id:'belon',e:'🎈',n:'Belon',p:15,slot:'hand'},
+  {id:'bunga',e:'🌻',n:'Bunga',p:12,slot:'hand'},{id:'beg',e:'🎒',n:'Beg Sekolah',p:20,slot:'hand'},
+  {id:'mahkota',e:'👑',n:'Mahkota',p:40,slot:'head'},{id:'piala',e:'🏆',n:'Piala',p:50,slot:'hand'},
+  {id:'gitar',e:'🎸',n:'Gitar',p:60,slot:'hand'},{id:'graduasi',e:'🎓',n:'Topi Graduasi',p:80,slot:'head'},
+  {id:'kucing',e:'🐈',n:'Kucing Comel',p:100,slot:'hand'},{id:'roket',e:'🚀',n:'Roket',p:150,slot:'hand'},
+];
+
+/* ---------------- Utils ---------------- */
+const $ = s => document.querySelector(s);
+const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const pickN = (a,n) => shuffle(a).slice(0,n);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PRAISE = ['Hebat!','Pandai!','Syabas!','Bagus sekali!','Wah, betul!','Terbaik!'];
+const CHEER = ['Tak apa, cuba lagi!','Hampir betul!','Jangan putus asa!'];
+
+/* ---------------- State ---------------- */
+function defaultState(){return {created:false,name:'',gender:'boy',style:'rambut',skin:'#f5c9a0',uniform:'#3a86ff',done:{},coins:0,owned:[],wear:{},sound:true};}
+let S = (()=>{ try{ const d=JSON.parse(localStorage.getItem(SAVE_KEY)); if(d&&d.created) return Object.assign(defaultState(),d);}catch(e){} return defaultState(); })();
+function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} }
+function currentLevel(){ let n=1; while(S.done[n]) n++; return n; } // may be LEVELS.length+1 when all cleared
+function clearedCount(){ return LEVELS.filter(l=>S.done[l.id]).length; }
+function totalStars(){ return LEVELS.reduce((s,l)=>s+(S.done[l.id]||0),0); }
+function placeLevels(pid){ return LEVELS.filter(l=>l.place===pid); }
+function placeUnlockLv(pid){ const ls=placeLevels(pid); return ls.length?Math.min(...ls.map(l=>l.id)):Infinity; }
+function placeOpen(pid){ return placeUnlockLv(pid) <= currentLevel(); }
+function nextLevel(){ return LEVELS.find(l=>l.id===currentLevel()); }
+
+/* ---------------- Sound (Web Audio) ---------------- */
+let AC=null;
+function ac(){ try{ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); }catch(e){} return AC; }
+function tone(f,dur,type='sine',when=0,vol=.18){
+  if(!S.sound) return; const a=ac(); if(!a) return;
+  const t=a.currentTime+when, o=a.createOscillator(), g=a.createGain();
+  o.type=type; o.frequency.setValueAtTime(f,t);
+  g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t+dur+.05);
+}
+const SFX = {
+  click(){ tone(660,.09,'triangle'); },
+  pop(){ tone(880,.08); tone(1320,.07,'sine',.05,.1); },
+  correct(){ [523,659,784,1047].forEach((f,i)=>tone(f,.2,'triangle',i*.09)); },
+  wrong(){ tone(320,.16,'square',0,.06); tone(220,.28,'square',.14,.06); },
+  coin(){ tone(988,.08,'square',0,.07); tone(1319,.25,'square',.08,.07); },
+  step(){ tone(260+Math.random()*90,.05,'sine',0,.07); },
+  door(){ tone(440,.1,'triangle'); tone(660,.15,'triangle',.08); },
+  fanfare(){ [[523,0],[523,.15],[523,.3],[659,.45],[784,.7],[659,.95],[784,1.1],[1047,1.3]].forEach(([f,w])=>tone(f,.28,'triangle',w,.2)); },
+};
+
+/* ---------------- Text-to-Speech ---------------- */
+let VOICE=null;
+function pickVoice(){ try{ const vs=speechSynthesis.getVoices();
+  VOICE = vs.find(v=>/ms[-_]MY/i.test(v.lang)) || vs.find(v=>/^ms/i.test(v.lang)) || vs.find(v=>/^id/i.test(v.lang)) || null; }catch(e){} }
+if('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function speak(text){
+  if(!('speechSynthesis' in window) || !text) return;
+  const clean = String(text).replace(/\p{Extended_Pictographic}|️|‍|[\u{1F3FB}-\u{1F3FF}]/gu,'').replace(/_{2,}/g,' ... ').replace(/[“”"]/g,'');
+  try{
+    speechSynthesis.cancel();
+    setTimeout(()=>{ const u=new SpeechSynthesisUtterance(clean); u.lang = VOICE?VOICE.lang:'ms-MY'; if(VOICE) u.voice=VOICE; u.rate=.85; u.pitch=1.1; speechSynthesis.speak(u); },60);
+  }catch(e){}
+}
+const autoSpeak = t => { if(S.sound) speak(t); };
+
+/* ---------------- Effects ---------------- */
+function burst(el,n=14,chars=['⭐','🌟','✨','💛']){
+  const r = el.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+  for(let i=0;i<n;i++){ const s=document.createElement('span'); s.className='spark'; s.textContent=pick(chars);
+    const ang=Math.random()*Math.PI*2, d=90+Math.random()*130;
+    s.style.left=cx+'px'; s.style.top=cy+'px'; s.style.setProperty('--dx',Math.cos(ang)*d+'px'); s.style.setProperty('--dy',Math.sin(ang)*d+'px');
+    document.body.appendChild(s); setTimeout(()=>s.remove(),1050); }
+}
+const CV=$('#confetti'), CX=CV.getContext('2d'); let CONF=[], RAF=null;
+function sizeCanvas(){ const d=window.devicePixelRatio||1; CV.width=innerWidth*d; CV.height=innerHeight*d; CX.setTransform(d,0,0,d,0,0); }
+function confetti(n=180){
+  sizeCanvas(); const cols=['#ffd23f','#3a86ff','#ff7eb6','#4cc764','#7ee8c8','#ff8c69','#9b5de5'];
+  for(let i=0;i<n;i++) CONF.push({x:Math.random()*innerWidth,y:-20-Math.random()*innerHeight*.6,vx:(Math.random()-.5)*4,vy:2+Math.random()*4,w:8+Math.random()*8,h:6+Math.random()*6,c:pick(cols),a:Math.random()*6,va:(Math.random()-.5)*.3});
+  if(!RAF) loopConf();
+}
+function loopConf(){
+  CX.clearRect(0,0,innerWidth,innerHeight);
+  CONF.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.vy+=.04; p.a+=p.va; CX.save(); CX.translate(p.x,p.y); CX.rotate(p.a); CX.fillStyle=p.c; CX.fillRect(-p.w/2,-p.h/2,p.w,p.h); CX.restore(); });
+  CONF = CONF.filter(p=>p.y<innerHeight+30);
+  RAF = CONF.length ? requestAnimationFrame(loopConf) : (CX.clearRect(0,0,innerWidth,innerHeight), null);
+}
+let toastT;
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),2400); }
+function showModal(html){ $('#mbox').innerHTML=html; $('#modal').classList.add('on'); }
+function closeModal(){ $('#modal').classList.remove('on'); }
+
+/* ---------------- Avatar ---------------- */
+function avatarSVG(p){
+  const s=p.skin, u=p.uniform, girl=p.gender==='girl', st=p.style, hair='#3b2314';
+  const tud = girl && st==='tudung';
+  let back='', front='', drape='';
+  if(girl && st==='tocang'){
+    back = `<circle cx="17" cy="54" r="11" fill="${hair}"/><circle cx="83" cy="54" r="11" fill="${hair}"/>`;
+    front = `<path d="M22 46 Q22 15 50 15 Q78 15 78 46 Q70 29 50 29 Q30 29 22 46Z" fill="${hair}"/><circle cx="21" cy="45" r="5.5" fill="${u}"/><circle cx="79" cy="45" r="5.5" fill="${u}"/>`;
+  } else if(tud){
+    drape = `<path d="M13 52 Q13 11 50 11 Q87 11 87 52 L92 96 Q50 108 8 96Z" fill="#fff" stroke="#dfe3ea" stroke-width="2"/>`;
+    front = `<path d="M26 42 Q28 18 50 18 Q72 18 74 42 Q63 30 50 30 Q37 30 26 42Z" fill="#fff"/>`;
+  } else if(st==='songkok'){
+    front = `<path d="M23 44 Q23 22 50 22 Q77 22 77 44 Q66 34 50 34 Q34 34 23 44Z" fill="${hair}"/><path d="M27 12 L73 12 L76 32 L24 32Z" fill="#1b1b1f"/><rect x="24" y="28" width="52" height="4" fill="#33333a"/>`;
+  } else {
+    front = `<path d="M22 44 Q21 14 50 14 Q79 14 78 44 Q73 31 61 30 L56 24 L50 32 Q35 28 22 44Z" fill="${hair}"/>`;
+  }
+  const sleeve = girl ? u : '#ffffff';
+  const body = girl
+    ? `<path d="M31 72 L69 72 L80 122 L20 122Z" fill="${u}"/><path d="M42 72 L50 82 L58 72Z" fill="#fff"/>`
+    : `<rect x="30" y="72" width="40" height="32" rx="8" fill="#fff" stroke="#e2e6ee" stroke-width="2"/><path d="M40 72 L50 82 L60 72Z" fill="#e2e6ee"/><rect x="31" y="100" width="38" height="20" rx="4" fill="${u}"/>`;
+  const headR = tud ? 23 : 27;
+  return `<svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="50" cy="136" rx="26" ry="4" fill="rgba(0,0,0,.12)"/>
+    <rect x="17" y="74" width="12" height="34" rx="6" fill="${sleeve}" stroke="#e2e6ee" stroke-width="1.5"/>
+    <rect x="71" y="74" width="12" height="34" rx="6" fill="${sleeve}" stroke="#e2e6ee" stroke-width="1.5"/>
+    <circle cx="23" cy="110" r="6" fill="${s}"/><circle cx="77" cy="110" r="6" fill="${s}"/>
+    <rect x="38" y="116" width="9" height="16" rx="3" fill="#fff"/><rect x="53" y="116" width="9" height="16" rx="3" fill="#fff"/>
+    <ellipse cx="42" cy="133" rx="8" ry="4.5" fill="#222"/><ellipse cx="58" cy="133" rx="8" ry="4.5" fill="#222"/>
+    ${body}${drape}${back}
+    <circle cx="50" cy="${tud?47:46}" r="${headR}" fill="${s}"/>
+    <circle cx="41" cy="48" r="4.5" fill="#222"/><circle cx="59" cy="48" r="4.5" fill="#222"/>
+    <circle cx="42.5" cy="46.5" r="1.6" fill="#fff"/><circle cx="60.5" cy="46.5" r="1.6" fill="#fff"/>
+    <ellipse cx="34" cy="57" rx="5" ry="3" fill="#ff8fab" opacity=".6"/><ellipse cx="66" cy="57" rx="5" ry="3" fill="#ff8fab" opacity=".6"/>
+    <path d="M43 58 Q50 65 57 58" stroke="#7a2e2e" stroke-width="3" fill="none" stroke-linecap="round"/>
+    ${front}
+  </svg>`;
+}
+function avatarHTML(p,w){
+  let acc='';
+  if(p.wear) for(const slot in p.wear){ const it=SHOP.find(x=>x.id===p.wear[slot]); if(it) acc+=`<span class="acc ${slot}" style="font-size:${Math.round(w*(slot==='head'?.42:.34))}px">${it.e}</span>`; }
+  return `<div class="av" style="width:${w}px;height:${Math.round(w*1.4)}px">${avatarSVG(p)}${acc}</div>`;
+}
+
+/* ---------------- Screens ---------------- */
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+  const el=$('#'+id); el.scrollTop=0;
+  if(id==='map') requestAnimationFrame(()=>placePlayer(false));
+}
+
+/* ---- Title ---- */
+$('#btnStart').onclick = () => {
+  ac(); SFX.door();
+  if(S.created){ speak(`Selamat kembali, ${S.name}!`); renderMap(); show('map'); }
+  else { speak('Selamat datang ke Sekolah Ceria! Siapa nama kamu?'); openCreate(); }
+};
+if(S.created) $('#btnStart').innerHTML = '▶ SAMBUNG MAIN';
+
+/* ---- Create avatar ---- */
+let draft = null;
+const SKINS = ['#ffe0c7','#f5c9a0','#d9a06f','#9c6639'];
+const UNIS  = ['#3a86ff','#2ec4b6','#ff7eb6','#9b5de5','#ff6b35','#1d3557'];
+function openCreate(){
+  draft = {name:S.name,gender:S.gender,style:S.style,skin:S.skin,uniform:S.uniform,wear:S.wear};
+  $('#cName').value = draft.name; renderCreate(); show('create');
+}
+function chipRow(el, items, key, onPick){
+  el.innerHTML = items.map(([v,l])=>`<button class="chip ${draft[key]===v?'sel':''}" data-v="${v}">${l}</button>`).join('');
+  el.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ SFX.pop(); draft[key]=b.dataset.v; onPick&&onPick(); renderCreate(); });
+}
+function swatchRow(el, cols, key){
+  el.innerHTML = cols.map(c=>`<button class="swatch ${draft[key]===c?'sel':''}" style="background:${c}" data-v="${c}" aria-label="warna"></button>`).join('');
+  el.querySelectorAll('.swatch').forEach(b=>b.onclick=()=>{ SFX.pop(); draft[key]=b.dataset.v; renderCreate(); });
+}
+function renderCreate(){
+  $('#cPrev').innerHTML = avatarHTML(draft,170);
+  $('#cPrev .av').classList.add('bounce');
+  $('#cPrevName').textContent = draft.name || 'Murid Baru';
+  chipRow($('#cGender'), [['boy','👦 Lelaki'],['girl','👧 Perempuan']], 'gender', ()=>{ draft.style = draft.gender==='girl'?'tudung':'rambut'; });
+  chipRow($('#cStyle'), draft.gender==='girl' ? [['tudung','🧕 Tudung'],['tocang','🎀 Tocang']] : [['rambut','💇 Rambut'],['songkok','🎩 Songkok']], 'style');
+  swatchRow($('#cSkin'), SKINS, 'skin');
+  swatchRow($('#cUni'), UNIS, 'uniform');
+}
+$('#cName').oninput = e => { draft.name = e.target.value.replace(/[<>]/g,'').trim(); $('#cPrevName').textContent = draft.name || 'Murid Baru'; };
+$('#cNameSay').onclick = () => speak(draft.name ? `Nama saya ${draft.name}` : 'Tulis nama kamu');
+$('#cDone').onclick = () => {
+  if(!draft.name) draft.name = draft.gender==='girl' ? 'Aisyah' : 'Adam';
+  Object.assign(S, draft, {created:true}); save();
+  SFX.fanfare(); confetti(120);
+  speak(`Hai ${S.name}! Jom ke sekolah!`);
+  renderMap(); show('map');
+};
+
+/* ---- Map ---- */
+let lastPid = null, walking = false;
+function renderHUD(){
+  $('#hudAv').innerHTML = avatarHTML(S,44);
+  $('#hName').textContent = S.name;
+  const c = clearedCount();
+  $('#hLv').textContent = `Level ${Math.min(c+1,LEVELS.length)} • ${c}/${LEVELS.length} misi`;
+  $('#hXp').style.width = (c/LEVELS.length*100)+'%';
+  $('#hStars').textContent = totalStars();
+  $('#hCoins').textContent = S.coins;
+  $('#sndBtn').textContent = S.sound ? '🔊' : '🔇';
+}
+function hintText(){
+  const nl = nextLevel();
+  if(!nl) return `🏆 Tahniah ${S.name}! Kamu JUARA BAHASA MELAYU! Semua ${LEVELS.length} level selesai. Main semula untuk kumpul ⭐ penuh!`;
+  return `👉 Misi seterusnya: pergi ke <b>${PLACES[nl.place].name}</b> — ${nl.title}`;
+}
+function renderMap(){
+  renderHUD();
+  $('#hintTxt').innerHTML = hintText();
+  const nl = nextLevel(), cur = currentLevel();
+  const trees = ['🌳','🌷','🌼','🌴','🌲','🍀'];
+  let html = `<div class="gate" id="gate"><span class="flag">🇲🇾</span><div class="banner">🏫 SEKOLAH CERIA</div><span class="flag">🔔</span></div>`;
+  PLACE_ORDER.forEach((pid,i)=>{
+    const P=PLACES[pid], open=placeOpen(pid), ls=placeLevels(pid), doneN=ls.filter(l=>S.done[l.id]).length;
+    const isNext = nl && nl.place===pid;
+    const ul = placeUnlockLv(pid);
+    html += `<button class="bld ${open?'':'locked'} ${isNext?'next':''}" data-pid="${pid}">
+      <span class="decor d1">${trees[i%6]}</span><span class="decor d2">${trees[(i+3)%6]}</span>
+      ${isNext?'<div class="arrow">⬇️</div>':''}
+      <div class="house" style="--c:${P.color};--r:${P.roof}"><div class="roof"></div>
+        <div class="hbody"><span class="win l"></span><span class="win r"></span><span class="hicon">${P.emoji}</span><span class="door"></span></div></div>
+      <div class="sign">${P.name}</div>
+      ${open && ls.length?`<div class="badge">⭐ ${doneN}/${ls.length}</div>`:''}
+      ${!open?`<div class="lock">🔒<span>${ul===Infinity?'Akan datang':'Level '+ul}</span></div>`:''}
+    </button>`;
+  });
+  html += `<div class="player notrans" id="mapPlayer"><span class="you">${esc(S.name)}</span>${avatarHTML(S,56)}</div>`;
+  $('#schoolmap').innerHTML = html;
+  $('#schoolmap').querySelectorAll('.bld').forEach(b=>b.onclick=()=>tapBuilding(b.dataset.pid));
+}
+function playerTarget(pid){
+  const map=$('#schoolmap'), cell = pid && map.querySelector(`[data-pid="${pid}"]`);
+  if(cell) return {x:cell.offsetLeft+cell.offsetWidth*0.8-28, y:cell.offsetTop+cell.offsetHeight*0.42};
+  const g=$('#gate'); return {x:g.offsetLeft+g.offsetWidth*0.1-28, y:g.offsetTop+g.offsetHeight-70};
+}
+function placePlayer(anim){
+  const pl=$('#mapPlayer'); if(!pl) return;
+  const t=playerTarget(lastPid);
+  if(!anim) pl.classList.add('notrans');
+  pl.style.left=t.x+'px'; pl.style.top=t.y+'px';
+  if(!anim) requestAnimationFrame(()=>requestAnimationFrame(()=>pl.classList.remove('notrans')));
+}
+function tapBuilding(pid){
+  if(walking) return; ac();
+  const P=PLACES[pid];
+  if(!placeOpen(pid)){
+    SFX.wrong(); const ul=placeUnlockLv(pid);
+    const m = ul===Infinity ? `${P.name} akan dibuka tidak lama lagi!` : `${P.name} dibuka bila kamu sampai Level ${ul}. Siapkan misi dulu!`;
+    toast('🔒 '+m); autoSpeak(m); return;
+  }
+  walking = true; lastPid = pid;
+  const pl=$('#mapPlayer'), t=playerTarget(pid);
+  pl.classList.add('walk'); pl.style.left=t.x+'px'; pl.style.top=t.y+'px';
+  let n=0; const iv=setInterval(()=>{ SFX.step(); if(++n>5) clearInterval(iv); },120);
+  setTimeout(()=>{ pl.classList.remove('walk'); SFX.door(); walking=false; openPlace(pid); },800);
+}
+$('#hintSay').onclick = () => speak($('#hintTxt').textContent);
+$('#sndBtn').onclick = () => { S.sound=!S.sound; save(); renderHUD(); if(S.sound) SFX.pop(); else if('speechSynthesis' in window) speechSynthesis.cancel(); };
+$('#hudAv').onclick = openProfile;
+$('#shopBtn').onclick = openShop;
+window.addEventListener('resize', ()=>{ if($('#map').classList.contains('on')) placePlayer(false); });
+
+/* ---- Place ---- */
+let curPlace = null;
+function openPlace(pid){
+  curPlace = pid; const P=PLACES[pid], ls=placeLevels(pid), cur=currentLevel();
+  const nl = ls.find(l=>l.id===cur);
+  const npcId = (nl || ls.filter(l=>l.id<cur).pop() || ls[0]).npc, N=NPCS[npcId];
+  $('#place').style.background = P.top;
+  $('#plName').textContent = `${P.emoji} ${P.name}`;
+  $('#plScene').style.background = P.bg;
+  $('#plDecor').textContent = P.decor;
+  $('#plNpc').textContent = N.face;
+  $('#plNpcName').textContent = N.name;
+  $('#plYou').innerHTML = avatarHTML(S,96)+`<div class="npcname" style="background:var(--pink)">${esc(S.name)}</div>`;
+  const allDone = ls.every(l=>S.done[l.id]);
+  const msg = nl ? nl.mission.replace('{name}',S.name)
+           : allDone ? `Terima kasih ${S.name}! Semua misi di sini sudah siap. Kamu boleh main semula untuk dapat lebih bintang!`
+           : `Hai ${S.name}! Misi baru di sini akan dibuka nanti. Siapkan misi lain dulu ya!`;
+  $('#plBubble').textContent = msg;
+  $('#plMissions').innerHTML = ls.map(l=>{
+    const done=S.done[l.id], isCur=l.id===cur, locked=l.id>cur;
+    const st = locked ? '🔒' : done ? '⭐'.repeat(done)+'☆'.repeat(3-done) : 'MULA ▶';
+    return `<button class="mcard ${done?'done':''} ${isCur?'cur':''} ${locked?'lockd':''}" data-id="${l.id}" ${locked?'disabled':''}>
+      <div class="mnum">${l.id}</div><div><div class="mt">${l.title}</div><div class="ms">Darjah ${l.darjah} • ${l.topic}</div></div><div class="mst">${st}</div></button>`;
+  }).join('');
+  $('#plMissions').querySelectorAll('.mcard:not(.lockd)').forEach(b=>b.onclick=()=>{ SFX.click(); startLevel(+b.dataset.id); });
+  show('place'); autoSpeak(msg);
+}
+$('#plSay').onclick = () => speak($('#plBubble').textContent);
+$('#backMap').onclick = () => { SFX.click(); renderMap(); show('map'); };
+
+/* ---- Quiz ---- */
+let Q = null;
+function startLevel(id){
+  const lv = LEVELS.find(l=>l.id===id);
+  const qs = (lv.gen ? lv.gen() : pickN(lv.pool, PER_LEVEL)).slice(0,PER_LEVEL);
+  Q = {lv, qs, i:0, score:0, res:[]};
+  $('#qNpc').textContent = NPCS[lv.npc].face;
+  $('#qLv').textContent = `Level ${lv.id}`;
+  show('quiz'); renderQ();
+}
+function renderDots(){
+  $('#dots').innerHTML = Q.qs.map((_,i)=>{
+    const r=Q.res[i]; return `<div class="dot ${i===Q.i&&r===undefined?'now':''} ${r===true?'ok':''} ${r===false?'no':''}">${r===true?'⭐':r===false?'✗':i+1}</div>`;
+  }).join('');
+}
+function qSay(q){ return (q.story?q.story+' ':'') + (q.say || q.q); }
+function renderQ(){
+  const q = Q.qs[Q.i]; Q.answered=false;
+  $('#fb').className='fb';
+  renderDots();
+  $('#qBubble').textContent = Q.i===0 ? `${Q.lv.title}! Soalan 1 daripada ${Q.qs.length}. Kamu boleh!` : `Soalan ${Q.i+1}. ${pick(['Teruskan!','Fokus ya!','Kamu hebat!'])}`;
+  let h = q.story ? `<div class="story">📖 ${esc(q.story)}</div>` : '';
+  h += `<div class="qhead"><button class="speak" id="qSay">🔊</button><div class="qtext">${esc(q.q)}</div></div>`;
+  if(q.pic) h += `<div class="qpic popin">${q.pic}</div>`;
+  if(q.big) h += `<div class="qbig popin ${q.big==='🔊'?'tap':''}" id="qBig">${esc(q.big)}</div>`;
+  if(q.t==='mcq'){
+    Q.opts = shuffle([q.a,...q.o]);
+    h += `<div class="opts">${Q.opts.map((o,i)=>`<button class="opt ${q.emo?'emo':''}" data-i="${i}">${q.letters?`${o.toUpperCase()}<small>${o}</small>`:esc(o)}</button>`).join('')}</div>`;
+  } else {
+    Q.tiles = shuffle([...q.parts,...(q.x||[])]).map((t,i)=>({t,i}));
+    Q.filled = q.parts.map(()=>null);
+    h += `<div class="slots" id="slots"></div><div class="tiles" id="tiles"></div>
+          <button class="btn big green" id="checkBtn" disabled>✔ SEMAK</button>`;
+  }
+  const card=$('#qcard'); card.innerHTML=h; card.classList.remove('shake');
+  $('#qSay').onclick = () => speak(qSay(q));
+  if($('#qBig') && q.big==='🔊') $('#qBig').onclick = () => speak(qSay(q));
+  if(q.t==='mcq') card.querySelectorAll('.opt').forEach(b=>b.onclick=()=>chooseOpt(+b.dataset.i,b));
+  else renderBuild();
+  setTimeout(()=>autoSpeak(qSay(q)),250);
+}
+function chooseOpt(i,btn){
+  if(Q.answered) return;
+  const q=Q.qs[Q.i], v=Q.opts[i], ok = v===q.a;
+  document.querySelectorAll('.opt').forEach((b,j)=>{ b.disabled=true;
+    if(Q.opts[j]===q.a) b.classList.add('right'); else if(j===i) b.classList.add('wrong'); else b.classList.add('dim'); });
+  answer(ok, q.letters ? q.a.toUpperCase() : q.a, btn);
+}
+function renderBuild(){
+  const q=Q.qs[Q.i];
+  $('#slots').innerHTML = Q.filled.map((f,i)=>`<div class="slot ${f!==null?'full':''}" data-s="${i}">${f!==null?esc(Q.tiles[f].t):''}</div>`).join('');
+  $('#tiles').innerHTML = Q.tiles.map((t,i)=>`<button class="tile ${Q.filled.includes(i)?'used':''}" data-t="${i}">${esc(t.t)}</button>`).join('');
+  $('#slots').querySelectorAll('.slot').forEach(s=>s.onclick=()=>{ if(Q.answered) return; const k=+s.dataset.s; if(Q.filled[k]!==null){ Q.filled[k]=null; SFX.click(); renderBuild(); }});
+  $('#tiles').querySelectorAll('.tile').forEach(b=>b.onclick=()=>{
+    if(Q.answered) return; const ti=+b.dataset.t, k=Q.filled.indexOf(null); if(k<0) return;
+    Q.filled[k]=ti; SFX.pop(); if(Q.tiles[ti].t.length>1) speak(Q.tiles[ti].t); renderBuild();
+  });
+  const btn=$('#checkBtn'); btn.disabled = Q.filled.includes(null);
+  btn.onclick = () => {
+    if(Q.answered) return;
+    const got = Q.filled.map(i=>Q.tiles[i].t).join(q.sep), want = q.parts.join(q.sep), ok = got===want;
+    $('#slots').querySelectorAll('.slot').forEach(s=>s.classList.add(ok?'right':'wrong'));
+    btn.disabled = true;
+    answer(ok, want + (q.sep===' ' && !/[.?!]$/.test(want)?'.':''), $('#slots'));
+  };
+}
+function answer(ok, correctText, el){
+  Q.answered = true; Q.res[Q.i] = ok; renderDots();
+  const fb=$('#fb');
+  if(ok){
+    Q.score++; S.coins += COIN_PER_CORRECT; save();
+    SFX.correct(); setTimeout(SFX.coin,350); burst(el);
+    const p=pick(PRAISE); $('#qBubble').textContent = `${p} 🎉 +${COIN_PER_CORRECT} 🪙`;
+    $('#fbTxt').innerHTML = `✅ ${p} <span style="font-size:.8em">Jawapan: ${esc(correctText)}</span>`; fb.className='fb good on';
+    autoSpeak(`${p} ${Q.qs[Q.i].emo?'':correctText}`);
+  } else {
+    SFX.wrong(); $('#qcard').classList.add('shake');
+    const c=pick(CHEER); $('#qBubble').textContent = c+' 💪';
+    $('#fbTxt').innerHTML = `💪 ${c} Jawapan betul: <b>${esc(correctText)}</b>`; fb.className='fb bad on';
+    autoSpeak(Q.qs[Q.i].emo ? c : `Jawapan yang betul ialah, ${correctText}`);
+  }
+  $('#fbNext').textContent = Q.i<Q.qs.length-1 ? 'Seterusnya ▶' : 'Lihat Keputusan 🏆';
+}
+$('#fbNext').onclick = () => { SFX.click(); $('#fb').className='fb'; if(Q.i<Q.qs.length-1){ Q.i++; renderQ(); } else finish(); };
+$('#quitQ').onclick = () => {
+  SFX.click();
+  showModal(`<h2>Keluar misi? 🤔</h2><p>Markah misi ini tidak akan disimpan.</p>
+    <div class="mrow"><button class="btn big green" id="mStay">Teruskan ▶</button><button class="btn big white" id="mQuit">Keluar</button></div>`);
+  $('#mStay').onclick = () => { SFX.click(); closeModal(); };
+  $('#mQuit').onclick = () => { SFX.click(); closeModal(); if('speechSynthesis' in window) speechSynthesis.cancel(); openPlace(Q.lv.place); };
+};
+function finish(){
+  const lv=Q.lv, sc=Q.score, pass=sc>=PASS, stars = sc===5?3:sc===4?2:0;
+  const beforeOpen = PLACE_ORDER.filter(placeOpen);
+  const first = pass && !S.done[lv.id];
+  if(pass){ S.done[lv.id] = Math.max(S.done[lv.id]||0, stars); if(first) S.coins += PASS_BONUS; }
+  save();
+  const newPlaces = PLACE_ORDER.filter(p=>placeOpen(p) && !beforeOpen.includes(p));
+  const earned = sc*COIN_PER_CORRECT + (first?PASS_BONUS:0);
+  const allDone = clearedCount()===LEVELS.length;
+  if(pass){
+    SFX.fanfare(); confetti(first?220:140);
+    const starHtml = [0,1,2].map(i=>`<span class="${i<stars?'':'off'}" style="animation-delay:${.2+i*.25}s">⭐</span>`).join('');
+    showModal(`<h2>🏆 LULUS!</h2><div class="bigstars">${starHtml}</div>
+      <p>Betul <b>${sc}/${Q.qs.length}</b> soalan. ${sc===5?'Sempurna!':'Hebat!'}</p>
+      <div><span class="tag">🪙 +${earned}</span>${first&&!allDone?`<span class="tag new">⬆️ NAIK KE LEVEL ${lv.id+1}!</span>`:''}</div>
+      ${newPlaces.map(p=>`<div><span class="tag new">🔓 Tempat baru dibuka: ${PLACES[p].emoji} ${PLACES[p].name}!</span></div>`).join('')}
+      ${first&&allDone?`<div><span class="tag new">🎓 Tahniah! Kamu tamatkan Level 1-${LEVELS.length}!</span></div>`:''}
+      <div class="mrow"><button class="btn big green" id="rMap">Ke Peta 🗺️</button><button class="btn big white" id="rAgain">Main Lagi 🔁</button></div>`);
+    let say = `Tahniah ${S.name}! Kamu lulus dengan ${stars} bintang.`;
+    if(first && !allDone) say += ` Kamu naik ke level ${lv.id+1}!`;
+    if(newPlaces.length) say += ` Tempat baru dibuka: ${newPlaces.map(p=>PLACES[p].name).join(', ')}.`;
+    setTimeout(()=>autoSpeak(say),600);
+  } else {
+    showModal(`<h2 style="color:var(--coral)">😊 Hampir Berjaya!</h2><div class="bigstars">💪</div>
+      <p>Kamu dapat <b>${sc}/${Q.qs.length}</b>. Perlu <b>${PASS}/${Q.qs.length}</b> untuk lulus.</p>
+      <div><span class="tag">🪙 +${earned}</span></div>
+      <div class="mrow"><button class="btn big green" id="rAgain">Cuba Lagi 🔁</button><button class="btn big white" id="rMap">Ke Peta 🗺️</button></div>`);
+    autoSpeak(`Hampir berjaya ${S.name}! Kamu dapat ${sc} betul. Jom cuba lagi!`);
+  }
+  $('#rMap').onclick = () => { SFX.click(); closeModal(); renderMap(); show('map'); };
+  $('#rAgain').onclick = () => { SFX.click(); closeModal(); startLevel(lv.id); };
+}
+
+/* ---- Shop ---- */
+function openShop(){
+  SFX.click();
+  const grid = SHOP.map(it=>{
+    const own=S.owned.includes(it.id), worn=S.wear[it.slot]===it.id;
+    const b = worn ? `<button class="btn white" data-a="off" data-id="${it.id}">Tanggal</button>`
+            : own ? `<button class="btn mint" data-a="wear" data-id="${it.id}">Pakai</button>`
+            : `<button class="btn ${S.coins>=it.p?'':'white'}" data-a="buy" data-id="${it.id}">🪙 ${it.p}</button>`;
+    return `<div class="item"><div class="ie">${it.e}</div><div class="in">${it.n}</div>${b}</div>`;
+  }).join('');
+  showModal(`<h2>🛍️ Kedai Koperasi</h2>
+    <div style="display:flex;align-items:center;justify-content:center;gap:16px">${avatarHTML(S,90)}<span class="tag">🪙 ${S.coins}</span></div>
+    <div class="shopgrid">${grid}</div>
+    <div class="mrow"><button class="btn big green" id="shopClose">Tutup</button></div>`);
+  $('#mbox').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
+    const it=SHOP.find(x=>x.id===b.dataset.id), a=b.dataset.a;
+    if(a==='buy'){
+      if(S.coins<it.p){ SFX.wrong(); const m=`Duit tak cukup. Perlu ${it.p-S.coins} syiling lagi. Jom buat misi!`; toast('🪙 '+m); autoSpeak(m); return; }
+      S.coins-=it.p; S.owned.push(it.id); S.wear[it.slot]=it.id; SFX.coin(); burst(b,10,['🪙','✨']); autoSpeak(`Yay! Kamu beli ${it.n}!`);
+    } else if(a==='wear'){ S.wear[it.slot]=it.id; SFX.pop(); }
+    else { delete S.wear[it.slot]; SFX.click(); }
+    save(); renderMap(); openShop();
+  });
+  $('#shopClose').onclick = () => { SFX.click(); closeModal(); };
+}
+
+/* ---- Profile ---- */
+function openProfile(){
+  SFX.click();
+  showModal(`<h2>${esc(S.name)}</h2><div style="margin:10px 0">${avatarHTML(S,130)}</div>
+    <div><span class="tag">⭐ ${totalStars()}</span><span class="tag">🪙 ${S.coins}</span><span class="tag">✅ ${clearedCount()}/${LEVELS.length} misi</span></div>
+    <div class="mrow"><button class="btn big blue" id="pEdit">🎨 Tukar Avatar</button><button class="btn big green" id="pClose">Tutup</button></div>
+    <div class="mrow"><button class="btn sm white" id="pReset">🗑️ Mula Semula</button></div>`);
+  $('#pEdit').onclick = () => { SFX.click(); closeModal(); openCreate(); };
+  $('#pClose').onclick = () => { SFX.click(); closeModal(); };
+  $('#pReset').onclick = () => {
+    showModal(`<h2 style="color:var(--coral)">Mula semula?</h2><p>Semua bintang, syiling dan level akan hilang. Tanya cikgu atau ibu bapa dulu ya!</p>
+      <div class="mrow"><button class="btn big green" id="rNo">Tak Jadi</button><button class="btn big coral" id="rYes">Ya, Padam</button></div>`);
+    $('#rNo').onclick = () => { SFX.click(); closeModal(); };
+    $('#rYes').onclick = () => { try{localStorage.removeItem(SAVE_KEY);}catch(e){} S=defaultState(); lastPid=null; closeModal(); $('#btnStart').innerHTML='▶ MULA MAIN'; show('title'); };
+  };
+}
+$('#modal').addEventListener('click', e=>{ if(e.target.id==='modal') closeModal(); });
+</script>
+</body>
+</html>
