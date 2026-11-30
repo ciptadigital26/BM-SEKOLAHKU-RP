@@ -880,10 +880,19 @@ function show(id){
 /* ---- Title ---- */
 $('#btnStart').onclick = () => {
   ac(); SFX.door();
-  if(S.created){ speak(`Selamat kembali, ${S.name}!`); renderMap(); show('map'); }
+  if(S.created){
+    const R = S.resume, lv = R && LEVELS.find(l=>l.id===R.id);
+    lastPid = S.lastPlace || null;
+    if(lv && R.i>0){ speak(`Selamat kembali, ${S.name}! Kita sambung Level ${lv.id}, soalan ${Math.min(R.i+1,PER_LEVEL)}.`); startLevel(lv.id); }
+    else if(S.lastPlace && PLACES[S.lastPlace] && placeOpen(S.lastPlace)){ renderMap(); openPlace(S.lastPlace); }
+    else { speak(`Selamat kembali, ${S.name}!`); renderMap(); show('map'); }
+  }
   else { speak('Selamat datang ke Sekolah Ceria! Siapa nama kamu?'); openCreate(); }
 };
-if(S.created) $('#btnStart').innerHTML = '▶ SAMBUNG MAIN';
+if(S.created){
+  const R = S.resume;
+  $('#btnStart').innerHTML = (R && R.i>0 && R.i<PER_LEVEL) ? `▶ SAMBUNG LEVEL ${R.id} (${R.i+1}/${PER_LEVEL})` : '▶ SAMBUNG MAIN';
+}
 
 /* ---- Create avatar ---- */
 let draft = null;
@@ -996,7 +1005,7 @@ window.addEventListener('resize', ()=>{ if($('#map').classList.contains('on')) p
 /* ---- Place ---- */
 let curPlace = null;
 function openPlace(pid){
-  curPlace = pid; const P=PLACES[pid], ls=placeLevels(pid), cur=currentLevel();
+  curPlace = pid; lastPid = pid; if(S.lastPlace!==pid){ S.lastPlace = pid; save(); } const P=PLACES[pid], ls=placeLevels(pid), cur=currentLevel();
   const nl = ls.find(l=>l.id===cur);
   const npcId = (nl || ls.filter(l=>l.id<cur).pop() || ls[0]).npc, N=NPCS[npcId];
   $('#place').style.background = P.top;
@@ -1013,25 +1022,49 @@ function openPlace(pid){
   $('#plBubble').textContent = msg;
   $('#plMissions').innerHTML = ls.map(l=>{
     const done=S.done[l.id], isCur=l.id===cur, locked=l.id>cur;
-    const st = locked ? '🔒' : done ? '⭐'.repeat(done)+'☆'.repeat(3-done) : 'MULA ▶';
+    const rs = S.resume && S.resume.id===l.id && S.resume.i>0 && S.resume.i<PER_LEVEL;
+    const st = locked ? '🔒' : rs ? `<span style="color:var(--green);font-size:20px;text-align:center;display:block;line-height:1.1">📌 SAMBUNG<br>${S.resume.i+1}/${PER_LEVEL} ▶</span>` : done ? '⭐'.repeat(done)+'☆'.repeat(3-done) : 'MULA ▶';
     return `<button class="mcard ${done?'done':''} ${isCur?'cur':''} ${locked?'lockd':''}" data-id="${l.id}" ${locked?'disabled':''}>
       <div class="mnum">${l.id}</div><div><div class="mt">${l.title}</div><div class="ms">Darjah ${l.darjah} • ${l.topic}</div></div><div class="mst">${st}</div></button>`;
   }).join('');
-  $('#plMissions').querySelectorAll('.mcard:not(.lockd)').forEach(b=>b.onclick=()=>{ SFX.click(); startLevel(+b.dataset.id); });
+  $('#plMissions').querySelectorAll('.mcard:not(.lockd)').forEach(b=>b.onclick=()=>{ SFX.click(); tapMission(+b.dataset.id); });
   show('place'); autoSpeak(msg);
 }
 $('#plSay').onclick = () => speak($('#plBubble').textContent);
-$('#backMap').onclick = () => { SFX.click(); renderMap(); show('map'); };
+$('#backMap').onclick = () => { SFX.click(); S.lastPlace = null; save(); renderMap(); show('map'); };
 
 /* ---- Quiz ---- */
 let Q = null;
-function startLevel(id){
+function startLevel(id, fresh){
   const lv = LEVELS.find(l=>l.id===id);
+  const R = S.resume;
+  if(!fresh && R && R.id===id && R.qs && R.i>0){
+    Q = {lv, qs:R.qs, i:R.i, score:R.score, res:R.res||[]};
+    $('#qNpc').textContent = NPCS[lv.npc].face;
+    $('#qLv').textContent = `Level ${lv.id}`;
+    show('quiz');
+    if(Q.i>=Q.qs.length){ finish(); return; }
+    renderQ();
+    $('#qBubble').textContent = `Selamat kembali! Kita sambung soalan ${Q.i+1} ya.`;
+    return;
+  }
   const qs = (lv.gen ? lv.gen() : pickN(lv.pool, PER_LEVEL)).slice(0,PER_LEVEL);
   Q = {lv, qs, i:0, score:0, res:[]};
+  saveResume(0);
   $('#qNpc').textContent = NPCS[lv.npc].face;
   $('#qLv').textContent = `Level ${lv.id}`;
   show('quiz'); renderQ();
+}
+function saveResume(nextI){ S.resume = {id:Q.lv.id, qs:Q.qs, i:nextI, score:Q.score, res:Q.res}; save(); }
+function tapMission(id){
+  const R = S.resume;
+  if(R && R.id===id && R.i>0 && R.i<PER_LEVEL){
+    showModal(`<h2>Sambung? 📌</h2><p>Kamu berhenti di <b>Level ${id}</b>, soalan <b>${R.i+1}/${PER_LEVEL}</b>.</p>
+      <div class="mrow"><button class="btn big green" id="mRes">▶ Sambung</button><button class="btn big white" id="mNew">🔁 Mula Semula</button></div>`);
+    autoSpeak(`Kamu berhenti di soalan ${R.i+1}. Mahu sambung?`);
+    $('#mRes').onclick = () => { SFX.click(); closeModal(); startLevel(id); };
+    $('#mNew').onclick = () => { SFX.click(); closeModal(); startLevel(id, true); };
+  } else startLevel(id);
 }
 function renderDots(){
   $('#dots').innerHTML = Q.qs.map((_,i)=>{
@@ -1093,7 +1126,7 @@ function answer(ok, correctText, el){
   Q.answered = true; Q.res[Q.i] = ok; renderDots();
   const fb=$('#fb');
   if(ok){
-    Q.score++; S.coins += COIN_PER_CORRECT; save();
+    Q.score++; S.coins += COIN_PER_CORRECT;
     SFX.correct(); setTimeout(SFX.coin,350); burst(el);
     const p=pick(PRAISE); $('#qBubble').textContent = `${p} 🎉 +${COIN_PER_CORRECT} 🪙`;
     $('#fbTxt').innerHTML = `✅ ${p} <span style="font-size:.8em">Jawapan: ${esc(correctText)}</span>`; fb.className='fb good on';
@@ -1104,19 +1137,21 @@ function answer(ok, correctText, el){
     $('#fbTxt').innerHTML = `💪 ${c} Jawapan betul: <b>${esc(correctText)}</b>`; fb.className='fb bad on';
     autoSpeak(Q.qs[Q.i].emo ? c : `Jawapan yang betul ialah, ${correctText}`);
   }
+  saveResume(Q.i+1);
   $('#fbNext').textContent = Q.i<Q.qs.length-1 ? 'Seterusnya ▶' : 'Lihat Keputusan 🏆';
 }
 $('#fbNext').onclick = () => { SFX.click(); $('#fb').className='fb'; if(Q.i<Q.qs.length-1){ Q.i++; renderQ(); } else finish(); };
 $('#quitQ').onclick = () => {
   SFX.click();
-  showModal(`<h2>Keluar misi? 🤔</h2><p>Markah misi ini tidak akan disimpan.</p>
-    <div class="mrow"><button class="btn big green" id="mStay">Teruskan ▶</button><button class="btn big white" id="mQuit">Keluar</button></div>`);
+  showModal(`<h2>Keluar misi? 🤔</h2><p>Jangan risau! Kemajuan kamu <b>disimpan</b>. Nanti boleh sambung di soalan yang sama. 📌</p>
+    <div class="mrow"><button class="btn big green" id="mStay">Teruskan ▶</button><button class="btn big white" id="mQuit">Rehat Dulu</button></div>`);
   $('#mStay').onclick = () => { SFX.click(); closeModal(); };
   $('#mQuit').onclick = () => { SFX.click(); closeModal(); if('speechSynthesis' in window) speechSynthesis.cancel(); openPlace(Q.lv.place); };
 };
 function finish(){
   const lv=Q.lv, sc=Q.score, pass=sc>=PASS, stars = sc===5?3:sc===4?2:0;
   const beforeOpen = PLACE_ORDER.filter(placeOpen);
+  delete S.resume;
   const first = pass && !S.done[lv.id];
   if(pass){ S.done[lv.id] = Math.max(S.done[lv.id]||0, stars); if(first) S.coins += PASS_BONUS; }
   save();
